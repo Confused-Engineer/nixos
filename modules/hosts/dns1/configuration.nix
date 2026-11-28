@@ -2,7 +2,7 @@
 # The proxmox-vm and container-host aspects carry the shared disk/OS
 # boilerplate; the blocky aspect carries the DNS container itself
 # (modules/virtualization/blocky.nix). dns1 and dns2 run the identical
-# config as a redundant pair.
+# config as a redundant pair, upgrading on different days.
 { inputs, self, ... }:
 {
   flake.nixosConfigurations.dns1 = inputs.nixpkgs.lib.nixosSystem {
@@ -19,6 +19,10 @@
       container-host
       blocky
     ];
+
+    # 4th/5th: after the nixswarm managers (1st-3rd, which also serve DNS on
+    # the VIP), so no two DNS servers ever upgrade at once.
+    custom.container-host.autoUpgrade.day = 4;
 
     networking.hostName = "dns1";
 
