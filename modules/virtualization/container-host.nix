@@ -11,6 +11,7 @@ in
     { lib, config, ... }:
     let
       cfg = config.custom.container-host;
+      ownDay = cfg.autoUpgrade.enable && cfg.autoUpgrade.day != null;
     in
     {
       imports = with self.modules.nixos; [
@@ -40,6 +41,17 @@ in
             this off for a host like `server-template` that gets shut down and
             converted to a Proxmox template right after install, rather than
             running long-term unattended.
+          '';
+        };
+
+        autoUpgrade.day = lib.mkOption {
+          type = lib.types.nullOr (lib.types.ints.between 1 28);
+          default = null;
+          description = ''
+            Give this host its own upgrade day of the month (04:00) instead of
+            the shared slot (the 1st, 04:00 + up to 5h random). Set a different
+            day on each member of a redundant group (the nixswarm managers,
+            dns1/dns2) so they never rebuild and reboot at the same time.
           '';
         };
       };
@@ -166,17 +178,37 @@ in
 
         # Monthly, unattended, restart if the new generation needs it — nobody's
         # watching a headless VM's console.
-        system.autoUpgrade = lib.mkIf cfg.autoUpgrade.enable {
-          enable = true;
-          flake = "github:Confused-Engineer/nixos#${config.networking.hostName}";
-          flags = [
-            "--refresh"
-            "--no-write-lock-file"
-          ];
-          dates = "*-*-01 04:00:00";
-          operation = "boot";
-          randomizedDelaySec = "5h";
-          allowReboot = true;
+        system.autoUpgrade = lib.mkMerge [
+          (lib.mkIf cfg.autoUpgrade.enable {
+            enable = true;
+            flake = "github:Confused-Engineer/nixos#${config.networking.hostName}";
+            flags = [
+              "--refresh"
+              "--no-write-lock-file"
+            ];
+            dates = lib.mkDefault "*-*-01 04:00:00";
+            operation = "boot";
+            randomizedDelaySec = lib.mkDefault "5h";
+            allowReboot = true;
+          })
+
+          # A host with its own day gets a run bounded well inside that 24h slot,
+          # so neighbouring days can never overlap: no random delay, at most 4h
+          # per attempt, and at most 3 attempts (proxmox-vm.nix: StartLimitBurst
+          # = 3, 15min apart) counted over the whole day rather than 2h, since
+          # slow attempts would otherwise slip out of the 2h window and retry
+          # without limit. Worst case ends ~12h35m after 04:00 (incl. reboot).
+          # No `persistent` catch-up: after a cluster-wide outage every member
+          # would catch up at boot at the same time. A missed day waits a month.
+          (lib.mkIf ownDay {
+            dates = "*-*-${lib.fixedWidthNumber 2 cfg.autoUpgrade.day} 04:00:00";
+            randomizedDelaySec = "0";
+            persistent = false;
+          })
+        ];
+        systemd.services.nixos-upgrade = lib.mkIf ownDay {
+          serviceConfig.TimeoutStartSec = "4h";
+          unitConfig.StartLimitIntervalSec = lib.mkForce "24h";
         };
       };
     };

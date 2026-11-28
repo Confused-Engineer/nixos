@@ -3,7 +3,7 @@
 # aspects carry the shared disk/OS boilerplate; the swarm-node aspect
 # carries Docker, the /mnt/configs NFS share, and the keepalived VIP
 # (modules/virtualization/swarm-node.nix). nixswarm-1/2/3 differ only in
-# hostname and VIP priority.
+# hostname, VIP priority and upgrade day.
 { inputs, self, ... }:
 {
   flake.nixosConfigurations.nixswarm-1 = inputs.nixpkgs.lib.nixosSystem {
@@ -22,6 +22,7 @@
     ];
 
     custom.swarm-node.vip.priority = 150; # 1 = 150 (primary), 2 = 100, 3 = 50
+    custom.container-host.autoUpgrade.day = 1; # 1st/2nd/3rd; dns1/dns2 take the 4th/5th
 
     networking.hostName = "nixswarm-1";
 
