@@ -29,6 +29,7 @@
         lact
         steam
         controller-xbox
+        headset-arctis-nova-pro
         gpu-nvidia
         boot
         de-cosmic
