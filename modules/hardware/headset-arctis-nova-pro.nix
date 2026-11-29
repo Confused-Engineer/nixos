@@ -1,17 +1,19 @@
 # SteelSeries Arctis Nova Pro Wireless (USB 1038:12e0, the base station/DAC).
 #
 # No pipewire/alsa-ucm profile set ships for this device, so ACP falls back to
-# default.conf and probes every mapping at login. That probe is flaky on this
-# base station: when `front:N` fails to open, only the fallback mappings are
-# left and fallbacks never pair into a duplex profile. The card then offers
-# just "Stereo Output", "Mono Input" or "Pro Audio", never output + mic
-# together. Pro Audio does carry the mic, but as an unpositioned AUX0 channel
-# that gets wired only to the left input of stereo consumers (EasyEffects,
-# Discord). The right channel is silent, so the mic sounds quiet and lopsided.
+# default.conf and probes every mapping by opening the PCM. On desktop that
+# probe races another PipeWire: david lingers, so his user PipeWire starts at
+# boot alongside the cosmic-greeter session's, and the greeter's instance holds
+# the USB PCM open. Every probe open fails, leaving only "Off" and "Pro Audio".
+# Pro Audio does carry the mic, but as an unpositioned AUX0 channel that is
+# wired only to the left input of stereo consumers (EasyEffects, Discord), so
+# the mic sounds quiet and lopsided.
 #
-# This pins a small profile set that opens hw:N,0,0 directly (the path that
-# probes reliably) and declares the duplex profile explicitly: a stereo sink
-# plus a properly MONO-mapped mic source.
+# This pins a small profile set with the duplex profile declared explicitly
+# (a stereo sink plus a MONO-mapped mic on hw:N,0,0) and `skip-probe = yes`,
+# so the profiles exist no matter who holds the device at startup. The cost:
+# unprobed profiles get no ALSA mixer paths, so volume is software-only (the
+# base station's own "Mic Capture Volume" stays at its 100% / 0 dB default).
 {
   flake.modules.nixos.headset-arctis-nova-pro =
     { pkgs, ... }:
@@ -41,11 +43,13 @@
         output-mappings = analog-stereo
         input-mappings = analog-mono
         priority = 100
+        skip-probe = yes
 
         [Profile output:analog-stereo]
         description = Stereo Output only
         output-mappings = analog-stereo
         priority = 50
+        skip-probe = yes
       '';
     in
     {
