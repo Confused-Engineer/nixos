@@ -68,5 +68,13 @@
           }
         ];
       };
+
+      # Inari (pkgs/inari) edits the base station's own settings over hidraw:
+      # the hardware EQ and its presets, mic, sidetone, ANC. The device stores
+      # them, so open it to change something and Quit from the tray (the close
+      # button only hides it, and Quit also removes its virtual sinks). Its
+      # udev rule gives the logged-in user access to SteelSeries hidraw nodes.
+      environment.systemPackages = [ pkgs.inari ];
+      services.udev.packages = [ pkgs.inari ];
     };
 }
