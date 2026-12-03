@@ -111,6 +111,25 @@
       # set by that module (the patched kernel described up top), so it's
       # deliberately NOT set again here the way laptop.nix sets
       # linuxPackages_latest.
+      #
+      # "stable" (currently 7.3.1) over the module's default "longterm"
+      # (6.18.60): both are linux-surface's own curated patch sets, not
+      # vanilla kernel.org, so this isn't the usual LTS-vs-latest
+      # tradeoff. "stable" gets newer i915 (Intel graphics) improvements
+      # sooner -- this device has no discrete GPU to fall back on -- plus
+      # general scheduler/power-management work and earlier security
+      # fixes. The cost: linux-surface has to rebase their Surface-
+      # specific patches (touch/pen/cameras/SAM) against every new
+      # mainline stable point release, so "stable" patches have had less
+      # soak time than "longterm"'s. Worth it here given a general
+      # preference for staying current (zen/latest elsewhere).
+      hardware.microsoft-surface.kernelVersion = "stable";
+
+      # No system.autoUpgrade on this host (deliberately, unlike e.g. the
+      # hermes host) -- an unattended timer rebuilding this config would
+      # mean an unattended kernel recompile (1+ hour, no binary cache)
+      # firing on the laptop itself instead of a dedicated builder.
+      # Rebuilds here are always a manual `nixos-rebuild`.
 
       networking.firewall = {
         allowedTCPPorts = [ 8080 ];
