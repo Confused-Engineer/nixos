@@ -112,10 +112,10 @@ in
         # Unattended VM, nobody's rotating logs by hand — bound the journal.
         # SystemMaxUse caps persistent storage, RuntimeMaxUse caps the
         # in-memory journal used whenever persistent storage isn't set up.
-        services.journald.extraConfig = ''
-          SystemMaxUse=200M
-          RuntimeMaxUse=100M
-        '';
+        services.journald.settings.Journal = {
+          SystemMaxUse = "200M";
+          RuntimeMaxUse = "100M";
+        };
 
         # cloud-init renders networkd config from Proxmox-supplied metadata per
         # clone, so networkd (not the scripted dhcpcd backend) has to own it.

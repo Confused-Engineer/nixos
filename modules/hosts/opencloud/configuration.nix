@@ -137,6 +137,12 @@
       # ---------------------------------------------------------------------
       services.opencloud = {
         enable = true;
+        # Rolling release (every ~3 weeks) -- matches what the module
+        # defaulted to before 26.11 made `package` mandatory with no
+        # default. pkgs.opencloud-production exists for the ~6-monthly
+        # track if that's ever preferred, but switching is a one-way
+        # "downgrade" per upstream's own docs, so stick with rolling here.
+        package = pkgs.opencloud;
         address = "0.0.0.0"; # Traefik lives on another host
         url = cloudUrl;
         # stateDir is left at its default, /var/lib/opencloud — that's the
