@@ -117,10 +117,7 @@
         allowedUDPPorts = [ 8080 ];
       };
 
-      # Verify/adjust against whatever was actually in the pre-existing
-      # /etc/nixos/configuration.nix on this device before first switch --
-      # this wasn't shown in what was provided, so it's set to match the
-      # other real (non-VM) hosts' convention.
-      system.stateVersion = "25.11";
+      # Matches what was actually used at first install.
+      system.stateVersion = "26.05";
     };
 }
