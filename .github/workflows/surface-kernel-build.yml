@@ -1,0 +1,64 @@
+name: Surface Kernel Build
+
+# Separate from build.yml/flake-update.yml on purpose: the surface host
+# pulls in nixos-hardware's microsoft-surface-pro-intel module, which
+# forces a linux-surface patched kernel with NO binary cache anywhere --
+# every kernel-touching change recompiles the whole kernel from source
+# (1+ hour). Running that on the shared gitrunner-01/02/03 pool (already
+# throttled to --max-jobs 2 after OOM issues on other hosts) isn't
+# practical, so this targets a dedicated, separately-labeled runner
+# instead and stays off the daily schedule those other workflows use.
+#
+# Runner setup is not done yet -- register a self-hosted runner with the
+# `surface-builder` label (not the generic `linux` label used by the
+# other workflows, so this doesn't end up randomly picking up their jobs,
+# and so their jobs don't end up waiting on a runner that isn't always
+# on) before this workflow can actually run.
+
+on:
+  workflow_dispatch:        # manual: run after bumping nixos-hardware/kernelVersion/etc.
+  schedule:
+    - cron: '0 6 1 * *'     # sparse backstop: 1st of the month at 06:00
+      timezone: 'America/New_York'
+
+permissions:
+  contents: read
+
+jobs:
+
+  build:
+    name: Build surface
+    runs-on: [self-hosted, surface-builder]
+    timeout-minutes: 180
+
+    steps:
+
+      - uses: actions/checkout@v5
+
+      - uses: DeterminateSystems/nix-installer-action@main
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          extra-conf: |
+            experimental-features = nix-command flakes
+            accept-flake-config = true
+
+      - name: Install attic client
+        run: nix profile install nixpkgs#attic-client
+
+      - name: Authenticate with attic
+        env:
+          ATTIC_AUTH_TOKEN: "${{ secrets.ATTIC_AUTH_TOKEN }}"
+        run: attic login default https://attic.a5f.org "$ATTIC_AUTH_TOKEN"
+
+      - name: Build and push toplevel
+        run: |
+          sudo sed -i '/^access-tokens/d' /etc/nix/nix.conf
+          echo "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}" | sudo tee -a /etc/nix/nix.conf
+          # Dedicated machine, nothing else competing for it -- unlike
+          # build.yml's shared runners, no need to throttle jobs/cores.
+          TOPLEVEL=$(nix build \
+            .#nixosConfigurations.surface.config.system.build.toplevel \
+            --print-build-logs \
+            --print-out-paths \
+            --no-link)
+          attic push default:system "$TOPLEVEL"
