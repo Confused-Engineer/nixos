@@ -46,11 +46,12 @@
           powerManagement.finegrained = cfg.prime.enable;
           open = cfg.open;
           nvidiaSettings = true;
-          package =
+          package = lib.mkDefault (
             if cfg.open then
               config.boot.kernelPackages.nvidiaPackages.latest
             else
-              config.boot.kernelPackages.nvidiaPackages.legacy_580;
+              config.boot.kernelPackages.nvidiaPackages.legacy_580
+          );
 
           prime = lib.mkIf cfg.prime.enable {
             offload.enable = true;
