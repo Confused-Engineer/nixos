@@ -55,6 +55,8 @@
       };
 
       networking.hostName = "g5-5587";
+      networking.firewall.enable = false;
+
 
       services.power-profiles-daemon.enable = true;
       powerManagement.enable = true;
