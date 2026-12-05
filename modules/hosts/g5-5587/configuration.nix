@@ -48,9 +48,9 @@
         };
 
         boot = {
-          fancy.enable = true;
+          fancy.enable = false;
           fancy.secureBoot = false;
-          systemd = false;
+          systemd = true;
         };
       };
 
