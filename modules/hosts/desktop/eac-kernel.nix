@@ -23,32 +23,60 @@
 # *append*, not a Setup Mode wipe/recreate. Safe to re-run; it checks
 # `sbctl list-enrolled-keys` first and no-ops if already enrolled. TPM
 # 2.0 is already present on this hardware, nothing else to set up there.
+#
+# IMPORTANT structural note: chaotic.cachyos-eac.enable MUST be set at
+# the top level of this host's config (sibling to specialisation.eac,
+# not nested inside it). chaotic-nyx's own module (modules/nixos/
+# cachyos-eac.nix in their repo) is what DEFINES
+# specialisation.eac.configuration itself (kernel, kernelParams,
+# security.lsm, the EAC systemd service) -- setting
+# chaotic.cachyos-eac.enable from *inside* specialisation.eac.configuration
+# instead just creates a second, nested, inert specialisation option
+# that NixOS silently never builds or merges with the outer one. Found
+# this the hard way: nix eval showed the toplevel building fine either
+# way (no assertion/type error), but a direct check of
+# config.specialisation.eac.configuration.security.lsm came back as
+# nixpkgs' own plain default (["landlock" "yama" "bpf"]) instead of
+# chaotic's intended (["landlock" "lockdown" "yama" "integrity" "bpf"]),
+# and systemd.services.easyanticheat_eos didn't exist at all --
+# confirming chaotic's whole payload was silently inert. Eval alone
+# doesn't catch this; you have to check specific option VALUES, not
+# just that the derivation resolves.
+#
+# The other structural consequence: chaotic.cachyos-eac.enable ALSO sets
+# boot.loader.systemd-boot.enable = true and systemd.package at the
+# SAME (outer, non-specialisation) level -- which would switch the
+# NORMAL/non-eac boot off Limine if left alone. Countered below with an
+# explicit mkForce back to Limine for the outer system only; the "eac"
+# specialisation itself still gets chaotic's signed systemd-boot via its
+# own specialisation.eac.configuration payload, which isn't touched by
+# this override (specialisations get their own separate evaluation).
 {
   flake.modules.nixos.desktop =
     { pkgs, config, lib, ... }:
     {
+      chaotic.cachyos-eac.enable = true;
+
+      # Keep Limine as the normal/outer system's bootloader -- chaotic's
+      # module's boot.loader.systemd-boot.enable = true (plain, priority
+      # 100) only applies here, not inside the specialisation. Our
+      # fancy-boot setup already enables Limine (custom.boot.fancy.enable
+      # in configuration.nix); mkForce (priority 50) just needs to win
+      # against chaotic's plain assignment for the outer system.
+      boot.loader.systemd-boot.enable = lib.mkForce false;
+
       specialisation.eac.configuration = {
         system.nixos.tags = [ "eac" ];
 
-        # chaotic.cachyos-eac.enable (from chaotic-nyx's module) already
-        # handles, for this specialisation, more completely than a
-        # hand-rolled version would:
-        #   - boot.kernelPackages = linuxPackages_cachyos-eac-bin (mkDefault)
-        #   - the signed systemd-boot loader (boot.loader.systemd-boot.enable)
-        #   - the EAC v2 systemd service
-        #   - kernel params: lockdown=integrity, module.sig_enforce=1,
-        #     intel_iommu=on, iommu.passthrough=0, kexec_load_disabled=1
-        #   - security.lsm, including bpf
-        #   - assertions that the kernel actually has the required Kconfig
-        #     options (EFI_STUB, MODULE_SIG, SECURITY_LOCKDOWN_LSM, etc.)
-        # No need to duplicate any of that here.
-        chaotic.cachyos-eac.enable = true;
-
-        # chaotic.cachyos-eac.enable sets boot.loader.systemd-boot.enable
-        # = true, which can't coexist with this host's normal Limine
-        # bootloader ("only one bootloader can be enabled at a time").
-        # Disabled here only; the outer (non-eac) system keeps Limine.
-        boot.loader.limine.enable = lib.mkForce false;
+        # chaotic.cachyos-eac sets this itself, but only via mkDefault
+        # (priority 1000) -- desktop's own latest-kernel.nix sets
+        # boot.kernelPackages as a plain (priority 100) assignment for
+        # the outer system, which specialisations inherit, and plain
+        # beats mkDefault. Without this override the "eac" specialisation
+        # silently kept the normal (unsigned, wrong-Kconfig) kernel and
+        # chaotic's own CONFIG_EFI_STUB/MODULE_SIG/etc assertions failed
+        # against it. mkForce (priority 50) guarantees this wins.
+        boot.kernelPackages = lib.mkForce pkgs.linuxPackages_cachyos-eac-bin;
 
         # Desktop's gpu-nvidia.nix defaults to open=true (Turing+ cards).
         # The *signed* open driver build lives under this kernel's own
@@ -62,12 +90,25 @@
         # explicitly rejected per CachyOS's EAC docs) -- this is a
         # second, EAC-specific driver build, scoped only to this
         # specialisation. chaotic.cachyos-eac doesn't touch NVIDIA at
-        # all, so this part is genuinely needed, unlike kernelParams above.
+        # all, so this part is genuinely needed.
         hardware.nvidia.open = lib.mkForce true;
         hardware.nvidia.package = lib.mkForce config.boot.kernelPackages.nvidiaPackages.stable;
         # Pre-Turing (GTX 9xx/10xx) card instead? Swap both of the above for:
         #   hardware.nvidia.open = lib.mkForce false;
         #   hardware.nvidia.package = lib.mkForce config.boot.kernelPackages.nvidiaPackages.legacy_580;
+
+        # chaotic.cachyos-eac's own kernelParams (lib.mkAfter) already
+        # covers lockdown=integrity, module.sig_enforce=1,
+        # iommu.passthrough=0, intel_iommu=on, sysctl.kernel.kexec_load_disabled=1.
+        # This host is an AMD Ryzen 7 3700X, not Intel, so that
+        # `intel_iommu=on` is a harmless no-op here -- it doesn't turn on
+        # AMD-Vi. EAC's own requirement is just "IOMMU on, passthrough
+        # off" (passthrough=0 is vendor-agnostic, already covered), so
+        # add the AMD-specific switch explicitly rather than relying on
+        # "AMD-Vi is usually on by default once enabled in firmware"
+        # being true on this particular board. mkAfter here combines
+        # with chaotic's own mkAfter list rather than replacing it.
+        boot.kernelParams = lib.mkAfter [ "amd_iommu=on" ];
 
         # openrazer's kernel module is also out-of-tree/DKMS-style, so it's
         # unsigned -- same class of problem as the regular NVIDIA driver,
@@ -79,6 +120,14 @@
         # The Xbox controller still works as a generic HID gamepad without
         # it, just without xpadneo's extra rumble/battery/button features.
         hardware.xpadneo.enable = lib.mkForce false;
+
+        # The actual way to install/launch Fortnite: Epic's own new
+        # native-Linux launcher (Preview), packaged in nixpkgs as
+        # epic-games-launcher (unfree). Runs the Windows Fortnite build
+        # via its bundled GE-Proton. Matches chaotic-nyx's own documented
+        # "Fortnite" setup for this exact specialisation pattern.
+        nixpkgs.config.allowUnfreePackages = [ "epic-games-launcher" ];
+        environment.systemPackages = [ pkgs.epic-games-launcher ];
       };
     };
 }
