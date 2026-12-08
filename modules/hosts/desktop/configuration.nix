@@ -30,6 +30,7 @@
         lact
         steam
         controller-xbox
+        headset-arctis-nova-pro
         gpu-nvidia
         boot
         de-cosmic
@@ -78,7 +79,7 @@
       networking.hostName = "desktop";
 
       boot.kernelModules = [ "ntsync" ];
-      boot.kernelPackages = pkgs.linuxPackages_latest;
+      boot.kernelPackages = pkgs.linuxPackages_cachyos;
       # Disable auto suspend to prevent the momentary Xbox controller connection drops during play.
       # boot.kernelParams = [ "btusb.enable_autosuspend=0" ];
       # Dont wait for network on boot, maybe boot faster?
