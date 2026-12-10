@@ -48,13 +48,15 @@
         };
 
         boot = {
-          fancy.enable = true;
+          fancy.enable = false;
           fancy.secureBoot = false;
-          systemd = false;
+          systemd = true;
         };
       };
 
       networking.hostName = "g5-5587";
+      networking.firewall.enable = false;
+
 
       services.power-profiles-daemon.enable = true;
       powerManagement.enable = true;
