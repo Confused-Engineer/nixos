@@ -99,7 +99,7 @@ jobs:
         # music-assist, nixswarm-2/3, terraria) differ from these only in
         # hostname, container units and small config files; the eval job in
         # flake-update.yml covers them, and their packages are cached via these.
-        host: [desktop, laptop, g5-5587, kodi, hermes, attic, opencloud, server-template, nixswarm-1]
+        host: [desktop, laptop, g5-5587, kodi, hermes, attic, server-template, nixswarm-1]
     steps:
 
       - uses: actions/checkout@v5
