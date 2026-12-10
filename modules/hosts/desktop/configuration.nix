@@ -8,6 +8,7 @@
 #   stable-kernel.nix `stable-kernel` boot-menu specialisation (mainline kernel)
 #   zen-kernel.nix   `zen-kernel` boot-menu specialisation (latest zen kernel)
 #   cachyos-kernel.nix `cachyos-kernel` boot-menu specialisation (CachyOS kernel, via chaotic-nyx)
+#   eac-kernel.nix   `eac` boot-menu specialisation (EAC Linux v2, signed CachyOS kernel + NVIDIA driver)
 #   home.nix         desktop-only home-manager additions for david
 { inputs, self, ... }:
 {
@@ -29,6 +30,7 @@
         lact
         steam
         controller-xbox
+        headset-arctis-nova-pro
         gpu-nvidia
         boot
         de-cosmic
