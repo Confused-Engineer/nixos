@@ -12,11 +12,11 @@
 
 let
   pname = "hookshot";
-  version = "2.2.0-rc.1";
+  version = "3.0.2";
 
   src = fetchurl {
     url = "https://git.notrexed.dev/Hookshot/Hookshot/releases/download/v${version}/Hookshot-v${version}-x86_64.AppImage";
-    hash = "sha256-BdMBV55b1l5qaOO3ncCxxBWYp7v4V5UwOxUMXiwfQG0=";
+    hash = "sha256-XUzZqxpvBwSdi4hXcQ65VKbwR6bAZ5S1SfTOwaTo7qg=";
   };
 
   appimageContents = appimageTools.extract { inherit pname version src; };
