@@ -101,6 +101,10 @@ in
         allowReboot = false;
       };
 
+      # Hermes Webapp (see services.hermes-agent.settings.webapp below). Only
+      # reachable from the LAN/VPN: nothing forwards this port from the WAN.
+      networking.firewall.allowedTCPPorts = [ 9120 ];
+
       # Key-only SSH as david; root gets no SSH at all (sudo via wheel).
       services.openssh = {
         enable = true;
@@ -162,6 +166,17 @@ in
                 # Don't borrow Claude Code's Pro login (~/.claude): Hermes
                 # can't bill a Pro plan, and claude itself keeps using it.
                 auth.adopt_external_logins = false;
+                # Gateway Webapp listener for the Hermes Mobile app (and browsers),
+                # reached over the UniFi WireGuard VPN at http://hermes.internal:9120.
+                # A non-loopback bind turns on the sign-in gate; the username and
+                # password hash live only in ~/.hermes/config.yaml on the VM
+                # (`hermes dashboard password`), not in this repo. Plain HTTP: the
+                # WireGuard tunnel encrypts the phone leg, the LAN leg is cleartext.
+                webapp = {
+                  enabled = true;
+                  host = "0.0.0.0";
+                  port = 9120;
+                };
               };
 
               # Messaging gateway (Signal) as a user service; it also runs the
