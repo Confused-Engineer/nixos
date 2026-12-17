@@ -42,8 +42,4 @@ jobs:
           echo "New release detected ($latest) -- triggering surface-kernel-build.yml"
           gh workflow run surface-kernel-build.yml --repo "${{ github.repository }}"
 
-          if [ -z "$last" ]; then
-            gh variable create "$LAST_TAG_VAR" --repo "${{ github.repository }}" --body "$latest"
-          else
-            gh variable set "$LAST_TAG_VAR" --repo "${{ github.repository }}" --body "$latest"
-          fi
+          gh variable set "$LAST_TAG_VAR" --repo "${{ github.repository }}" --body "$latest"
