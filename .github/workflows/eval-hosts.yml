@@ -16,7 +16,11 @@ permissions:
 jobs:
   eval:
     name: Evaluate all hosts
-    runs-on: [self-hosted, linux]
+    # Dedicated surface-builder runner (most cores/RAM of the fleet, and
+    # otherwise idle except monthly/manual surface-kernel-build.yml runs) --
+    # evaluating every host's closure is memory-hungry enough that it
+    # knocked the Hermes gateway over on the much smaller hermes VM.
+    runs-on: [self-hosted, surface-builder]
     steps:
 
       - uses: actions/checkout@v5
