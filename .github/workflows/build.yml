@@ -49,8 +49,16 @@ jobs:
           # heavy hosts (desktop, g5-5587: OnlyOffice/Electron/rpcs3 closures).
           # Self-hosted runners accumulate prior builds' garbage over time, so
           # free it before every run rather than relying on manual upkeep.
+          #
+          # No sudo: these are plain Ubuntu boxes with Nix installed per-job
+          # by nix-installer-action for the runner user, not system-wide.
+          # sudo resets PATH (secure_path) and can't see it ("sudo:
+          # nix-collect-garbage: command not found" — the cleanup silently
+          # did nothing last run). Multi-user Nix lets the runner user GC
+          # via the daemon unprivileged anyway, same as the unprivileged
+          # `nix build` below.
           df -h /
-          sudo nix-collect-garbage --delete-older-than 3d || true
+          nix-collect-garbage --delete-older-than 3d || true
           df -h /
 
       - name: Build and push toplevel
