@@ -43,6 +43,16 @@ jobs:
           ATTIC_AUTH_TOKEN: "${{ secrets.ATTIC_AUTH_TOKEN }}"
         run: attic login default https://attic.a5f.org "$ATTIC_AUTH_TOKEN"
 
+      - name: Clean up disk space before building
+        run: |
+          # Several recent runs died with "No space left on device" on the
+          # heavy hosts (desktop, g5-5587: OnlyOffice/Electron/rpcs3 closures).
+          # Self-hosted runners accumulate prior builds' garbage over time, so
+          # free it before every run rather than relying on manual upkeep.
+          df -h /
+          sudo nix-collect-garbage --delete-older-than 3d || true
+          df -h /
+
       - name: Build and push toplevel
         run: |
           sudo sed -i '/^access-tokens/d' /etc/nix/nix.conf
