@@ -1,0 +1,50 @@
+name: Evaluate Hosts
+
+# Eval-only check, no building: catches renamed/removed options and broken
+# modules on every host for the cost of evaluation, not a build. Runs on
+# workflow_dispatch only, against whichever branch you pick (UI "Run
+# workflow" branch dropdown, or `gh workflow run eval-hosts.yml --ref
+# <branch>`) — this is the no-local-build way to sanity-check a branch
+# instead of running `nix eval` by hand on the hermes VM, which has too
+# little RAM for it and has knocked the Hermes gateway over doing so.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    name: Evaluate all hosts
+    # Dedicated surface-builder runner (most cores/RAM of the fleet, and
+    # otherwise idle except monthly/manual surface-kernel-build.yml runs) --
+    # evaluating every host's closure is memory-hungry enough that it
+    # knocked the Hermes gateway over on the much smaller hermes VM.
+    runs-on: [self-hosted, surface-builder]
+    steps:
+
+      - uses: actions/checkout@v5
+
+      - uses: DeterminateSystems/nix-installer-action@main
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          extra-conf: |
+            experimental-features = nix-command flakes
+            accept-flake-config = true
+
+      - name: Evaluate every nixosConfiguration
+        run: |
+          sudo sed -i '/^access-tokens/d' /etc/nix/nix.conf
+          echo "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}" | sudo tee -a /etc/nix/nix.conf
+          failed=""
+          for host in $(nix eval --raw .#nixosConfigurations \
+              --apply 'c: builtins.concatStringsSep " " (builtins.attrNames c)'); do
+            echo "::group::$host"
+            nix eval --raw ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath" \
+              || failed="$failed $host"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::Evaluation failed for:$failed"
+            exit 1
+          fi
