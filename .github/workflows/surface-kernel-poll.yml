@@ -1,0 +1,49 @@
+name: Poll Surface Kernel Updates
+
+# linux-surface ships patch releases weekly-to-biweekly (far more often
+# than surface-kernel-build.yml's monthly backstop schedule), so instead
+# of rebuilding on a fixed calendar, poll upstream and fire the real
+# build only when there's an actual new release to pick up.
+#
+# Lightweight on purpose: no Nix here, just the GitHub API, so this runs
+# on ubuntu-latest rather than the surface-builder (fatboy) runner --
+# that one's reserved for the actual kernel build.
+on:
+  schedule:
+    - cron: '0 */6 * * *'   # every 6 hours
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # to read/write the stored tag and dispatch the build
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  LAST_TAG_VAR: SURFACE_KERNEL_LAST_TAG
+
+jobs:
+  poll:
+    name: Check for a new linux-surface release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare latest upstream release against last seen
+        run: |
+          latest="$(gh api repos/linux-surface/linux-surface/releases/latest --jq .tag_name)"
+          echo "Latest upstream release: $latest"
+
+          last="$(gh variable get "$LAST_TAG_VAR" --repo "${{ github.repository }}" 2>/dev/null || true)"
+          echo "Last seen release: ${last:-<none>}"
+
+          if [ "$latest" = "$last" ]; then
+            echo "No new release, nothing to do."
+            exit 0
+          fi
+
+          echo "New release detected ($latest) -- triggering surface-kernel-build.yml"
+          gh workflow run surface-kernel-build.yml --repo "${{ github.repository }}"
+
+          if [ -z "$last" ]; then
+            gh variable create "$LAST_TAG_VAR" --repo "${{ github.repository }}" --body "$latest"
+          else
+            gh variable set "$LAST_TAG_VAR" --repo "${{ github.repository }}" --body "$latest"
+          fi

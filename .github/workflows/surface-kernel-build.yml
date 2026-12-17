@@ -17,9 +17,9 @@ name: Surface Kernel Build
 # builds here.
 
 on:
-  workflow_dispatch:        # manual: run after bumping nixos-hardware/kernelVersion/etc.
+  workflow_dispatch:        # manual, and surface-kernel-poll.yml's actual trigger
   schedule:
-    - cron: '0 6 1 * *'     # sparse backstop: 1st of the month at 06:00
+    - cron: '0 6 1 * *'     # sparse backstop in case polling misses a release
       timezone: 'America/New_York'
 
 permissions:
