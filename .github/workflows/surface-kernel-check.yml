@@ -1,0 +1,66 @@
+name: Surface Kernel Check
+
+# Triggered by flake-update.yml right after it pushes a flake.lock bump to
+# main -- NOT on a schedule, and not by polling linux-surface upstream
+# directly (that was tried in surface-kernel-poll.yml and reverted: it
+# tags releases per-distro-package, so the same kernel version fires
+# several near-duplicate builds, and it's one step removed from what we
+# actually consume anyway -- the kernel comes from nixos-hardware's own
+# vendored/pinned copy, not straight from linux-surface's releases).
+#
+# This checks the thing that actually matters: does `nix eval` say
+# surface's kernel version changed since the last time we looked? Only
+# then does it dispatch the real (expensive, unached) build in
+# surface-kernel-build.yml.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # to dispatch surface-kernel-build.yml
+
+jobs:
+  check:
+    name: Check surface's kernel version for a real change
+    runs-on: [self-hosted, linux]
+    environment: flake-publish
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ssh-key: ${{ secrets.FLAKE_PUBLISH_DEPLOY_KEY }}
+
+      - uses: DeterminateSystems/nix-installer-action@main
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          extra-conf: |
+            experimental-features = nix-command flakes
+            accept-flake-config = true
+
+      - name: Compare surface's kernel version against last seen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo sed -i '/^access-tokens/d' /etc/nix/nix.conf
+          echo "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}" | sudo tee -a /etc/nix/nix.conf
+
+          current="$(nix eval --raw .#nixosConfigurations.surface.config.boot.kernelPackages.kernel.version)"
+          echo "Current surface kernel version: $current"
+
+          last="$(cat .github/surface-kernel-version-seen 2>/dev/null || true)"
+          echo "Last seen: ${last:-<none>}"
+
+          if [ "$current" = "$last" ]; then
+            echo "No kernel version change, nothing to do."
+            exit 0
+          fi
+
+          echo "Kernel version changed ($last -> $current) -- triggering surface-kernel-build.yml"
+          gh workflow run surface-kernel-build.yml --repo "${{ github.repository }}"
+
+          echo "$current" > .github/surface-kernel-version-seen
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .github/surface-kernel-version-seen
+          git commit -m "ci: record surface kernel version $current as seen"
+          git push origin HEAD:main

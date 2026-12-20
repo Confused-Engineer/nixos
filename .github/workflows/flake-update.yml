@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write   # publish job dispatches surface-kernel-check.yml
 
 jobs:
   update:
@@ -183,6 +184,23 @@ jobs:
           Automated daily update.
           ✅ All hosts evaluated; representative hosts built on x86_64-linux."
           git push origin HEAD:main
+
+      # surface isn't in the build matrix above (its linux-surface patched
+      # kernel has no binary cache -- see surface-kernel-build.yml), so this
+      # flake.lock bump may have silently changed its kernel version without
+      # anything here having checked. Let surface-kernel-check.yml decide
+      # whether that actually happened and build only if so.
+      #
+      # Raw REST call, not `gh workflow run`: this runs on the `nix` runner
+      # label, which isn't guaranteed to have the gh CLI installed (unlike
+      # the ubuntu-latest/self-hosted-linux runners elsewhere that do).
+      - name: Trigger surface kernel check
+        run: |
+          curl -sS -f -X POST \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/surface-kernel-check.yml/dispatches" \
+            -d '{"ref":"main"}'
 
 
 

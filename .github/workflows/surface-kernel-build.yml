@@ -9,16 +9,17 @@ name: Surface Kernel Build
 # practical, so this targets a dedicated, separately-labeled runner
 # instead and stays off the daily schedule those other workflows use.
 #
-# Runner setup is not done yet -- register a self-hosted runner with the
-# `surface-builder` label (not the generic `linux` label used by the
-# other workflows, so this doesn't end up randomly picking up their jobs,
-# and so their jobs don't end up waiting on a runner that isn't always
-# on) before this workflow can actually run.
+# Dedicated runner: "fatboy", labeled `surface-builder` (not the generic
+# `linux` label used by the other workflows, so this doesn't end up
+# randomly picking up their jobs, and so their jobs don't end up waiting
+# on a runner that isn't always on). Most cores/RAM in the fleet;
+# eval-hosts.yml also targets it for that reason when idle between
+# builds here.
 
 on:
-  workflow_dispatch:        # manual: run after bumping nixos-hardware/kernelVersion/etc.
+  workflow_dispatch:        # manual, and surface-kernel-poll.yml's actual trigger
   schedule:
-    - cron: '0 6 1 * *'     # sparse backstop: 1st of the month at 06:00
+    - cron: '0 6 1 * *'     # sparse backstop in case polling misses a release
       timezone: 'America/New_York'
 
 permissions:
