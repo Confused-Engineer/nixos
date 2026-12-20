@@ -145,6 +145,29 @@ in
             osConfig,
             ...
           }:
+          let
+            # Hermes Mobile connector (push notifications + phone pairing). A
+            # Nix install never runs `hermes update` and refuses `hermes plugins
+            # install`, so ship it here, pinned to the SHA the locked Hermes
+            # plugin catalog uses (plugin-catalog/hermes-mobile-app-connector.yaml).
+            # requires_hermes is dropped: Nix builds report version 0.0.0, which
+            # fails its ">=0.23.6" gate although the locked Hermes is newer.
+            # Its one Python dependency (cryptography 50) is already in Hermes's env.
+            mobileAppConnector =
+              let
+                src = pkgs.fetchFromGitHub {
+                  owner = "NousResearch";
+                  repo = "hermes-official-plugins";
+                  rev = "b9edfe2e231aa896917703dc7c968cf51a7ac322";
+                  hash = "sha256-ZLeG7vCARJj4WED2fgToGDdSEQ38zdMjXG7BaJ1vnAg=";
+                };
+              in
+              pkgs.runCommand "hermes-mobile-app-connector" { } ''
+                cp -r ${src}/hermes-mobile-app-connector $out
+                chmod -R u+w $out
+                sed -i '/^requires_hermes:/d' $out/plugin.yaml
+              '';
+          in
           {
             imports = [ inputs.hermes-agent.homeManagerModules.default ];
 
@@ -169,15 +192,20 @@ in
                 # Gateway Webapp listener for the Hermes Mobile app (and browsers),
                 # reached over the UniFi WireGuard VPN at http://hermes.internal:9120.
                 # A non-loopback bind turns on the sign-in gate; the username and
-                # password hash live only in ~/.hermes/config.yaml on the VM
-                # (`hermes dashboard password`), not in this repo. Plain HTTP: the
+                # password hash live only in ~/.hermes/.env on the VM
+                # (HERMES_DASHBOARD_BASIC_AUTH_*; `hermes … password` refuses to write
+                # the HM-managed config.yaml), not in this repo. Plain HTTP: the
                 # WireGuard tunnel encrypts the phone leg, the LAN leg is cleartext.
                 webapp = {
                   enabled = true;
                   host = "0.0.0.0";
                   port = 9120;
                 };
+                # Non-bundled plugins only load when listed (no list existed before).
+                plugins.enabled = [ "hermes-mobile-app-connector" ];
               };
+
+              extraPlugins = [ mobileAppConnector ];
 
               # Messaging gateway (Signal) as a user service; it also runs the
               # cron scheduler (daily CI check). Needs SIGNAL_* in ~/.hermes/.env.
