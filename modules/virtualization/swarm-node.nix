@@ -13,6 +13,10 @@
 # --advertise-addr <its IP>`, then `docker swarm join-token manager` and run
 # the printed join command on nixswarm-2 and -3 (three managers keeps Raft
 # quorum with one node down).
+{ config, ... }:
+let
+  inherit (config) sshKeys;
+in
 {
   flake.modules.nixos.swarm-node =
     {
@@ -50,6 +54,10 @@
 
       config = {
         custom.container-host.engine = "docker";
+
+        # Let the Hermes agent on the desktop SSH in (root-only hosts, see
+        # container-host). Merges with the david keys container-host sets.
+        users.users.root.openssh.authorizedKeys.keys = sshKeys.hermes;
 
         # Swarm control plane + overlay networking between nodes:
         # 2377 cluster management, 7946 node gossip, 4789 VXLAN data plane.
