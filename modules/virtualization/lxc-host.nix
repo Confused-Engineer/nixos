@@ -6,12 +6,15 @@
 # as a plain NixOS systemd unit instead of a podman/OCI container.
 #
 # Provisioning note: Proxmox can't create a NixOS LXC through its own
-# template UI/API the way it can a VM. Build an initial image with
-# `nix run github:nix-community/nixos-generators -- --format proxmox-lxc
-# --flake .#<host>`, import the resulting tarball as a Proxmox LXC
-# template, then clone/start it. Day-to-day updates after that go through
-# the normal `nixos-rebuild switch --flake .#<host>` over SSH, same as
-# every other host here -- the tarball only matters for first boot.
+# template UI/API the way it can a VM. Build the initial image with
+#   nix build .#nixosConfigurations.<host>.config.system.build.tarball
+# (no nixos-generators needed -- it's deprecated/upstreamed as of NixOS
+# 25.05 anyway, and the virtualisation/proxmox-lxc.nix module imported
+# below already defines this output directly). Import the resulting
+# tarball as a Proxmox LXC template, then clone/start it. Day-to-day
+# updates after that go through the normal
+# `nixos-rebuild switch --flake .#<host>` over SSH, same as every other
+# host here -- the tarball only matters for first boot.
 { self, config, ... }:
 let
   inherit (config) sshKeys;
