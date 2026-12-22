@@ -28,7 +28,7 @@ contributes, and hosts pick the features they want by name.
     ├── hardware/             # controller-xbox, gpu-nvidia
     ├── os/                   # boot, gc, settings-common, settings-baseline, yubikey, de-*
     ├── systemd/              # shizuku-linux, system-api
-    ├── virtualization/       # proxmox-vm (+ disko), container-host, blocky, swarm-node
+    ├── virtualization/       # proxmox-vm (+ disko), container-host, lxc-host, blocky, swarm-node
     └── hosts/<host>/         # one directory per machine (see below)
         ├── desktop/  laptop/  g5-5587/  kodi/
         ├── attic/            # atticd binary cache

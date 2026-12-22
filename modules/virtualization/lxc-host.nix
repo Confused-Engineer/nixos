@@ -1,9 +1,9 @@
 # Baseline for a headless, root-only NixOS system running as a native
 # Proxmox LXC (not a VM) -- the LXC counterpart to container-host.nix +
 # proxmox-vm.nix. Pulled in by lightweight, trusted-zone-only hosts that
-# don't need a VM's hardware/hypervisor isolation (e.g. lxc-blocky-1/2,
-# see modules/hosts/lxc-blocky-1/configuration.nix) and run their service
-# as a plain NixOS systemd unit instead of a podman/OCI container.
+# don't need a VM's hardware/hypervisor isolation (e.g. dns1/dns2, see
+# modules/hosts/dns1/configuration.nix) and run their service as a plain
+# NixOS systemd unit instead of a podman/OCI container.
 #
 # Provisioning note: Proxmox can't create a NixOS LXC through its own
 # template UI/API the way it can a VM. Build the initial image with

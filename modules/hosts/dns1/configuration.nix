@@ -1,8 +1,12 @@
-# Proxmox VM clone of server-template, running as a Blocky DNS resolver.
-# The proxmox-vm and container-host aspects carry the shared disk/OS
-# boilerplate; the blocky aspect carries the DNS container itself
-# (modules/virtualization/blocky.nix). dns1 and dns2 run the identical
-# config as a redundant pair, upgrading on different days.
+# Proxmox LXC running native services.blocky (no VM, no podman) --
+# confirmed working against real Unifi/Steam-prefill/internal DNS
+# forwarding on real hardware, Dec 2026. Replaces the old dns1/dns2
+# (Proxmox VM + podman container, see git history for
+# modules/virtualization/blocky.nix's prior content) now that it's
+# proven out -- Blocky here is trusted-zone-only DNS forwarding, so it
+# doesn't need a VM's hardware isolation the way the original design
+# assumed. dns1 and dns2 run the identical config as a redundant pair,
+# upgrading on different days.
 { inputs, self, ... }:
 {
   flake.nixosConfigurations.dns1 = inputs.nixpkgs.lib.nixosSystem {
@@ -15,14 +19,11 @@
       nixpkgs
       binary-cache
 
-      proxmox-vm
-      container-host
+      lxc-host
       blocky
     ];
 
-    # 4th/5th: after the nixswarm managers (1st-3rd, which also serve DNS on
-    # the VIP), so no two DNS servers ever upgrade at once.
-    custom.container-host.autoUpgrade.day = 4;
+    custom.lxc-host.autoUpgrade.day = 4;
 
     networking.hostName = "dns1";
 
