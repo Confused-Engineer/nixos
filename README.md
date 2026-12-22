@@ -33,7 +33,7 @@ contributes, and hosts pick the features they want by name.
         ├── desktop/  laptop/  g5-5587/  kodi/
         ├── attic/            # atticd binary cache
         ├── server-template/  # disko-partitioned Proxmox VM template
-        ├── controller/  music-assist/  terraria/   # container hosts
+        ├── controller/  music-assist/   # container hosts
         ├── dns1/  dns2/      # Blocky DNS resolvers
         ├── opencloud/        # OpenCloud against an external lldap
         ├── hermes/           # headless Hermes agent VM (CLI + signal-cli)
