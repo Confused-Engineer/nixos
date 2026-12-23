@@ -60,6 +60,11 @@
 
       networking.hostName = "laptop";
 
+      # Declarative Hermes gateway (see modules/apps/hermes-gateway.nix). No
+      # linger here, unlike desktop: on battery the gateway only needs to run
+      # while david is logged in, which is when the user manager is up anyway.
+      home-manager.users.david.imports = [ self.modules.homeManager.hermes-gateway ];
+
       services.mullvad-vpn.enable = true;
       services.mullvad-vpn.gui.enable = true;
       programs.kdeconnect.enable = true;

@@ -2,12 +2,17 @@
 # modules/users/david.nix.
 { inputs, self, ... }:
 {
+  # Start the user manager (and so hermes-agent-gateway) at boot, not at login.
+  # Already on imperatively; declared so a reinstall keeps it.
+  flake.modules.nixos.desktop.users.users.david.linger = true;
+
   flake.modules.nixos.desktop.home-manager.users.david =
     { pkgs, ... }:
     {
       imports = with self.modules.homeManager; [
         streamcontroller # the Stream Deck lives on this machine
         steam
+        hermes-gateway # declarative gateway unit, see modules/apps/hermes-gateway.nix
       ];
 
       custom.steam.shaderThreads = 12;
