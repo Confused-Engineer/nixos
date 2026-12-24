@@ -263,6 +263,13 @@ Install with the standard `server-template` procedure, substituting
    `NEXTCLOUD_DATADIR` is the same `/mnt/ncdata`, which a restore requires.
 4. Point Traefik's `nc.a5f.org` route at the new VM's IP, port 11000.
 
+Thumbnail pre-generation (the old VM's crontab) runs as systemd timers on the host,
+see `previews.nix`: `occ preview:pre-generate` every 10 minutes (paused 00:00-01:59 around the
+nightly AIO backup) and `occ files:scan --all --generate-metadata` on Sundays
+at 02:00. The host auto-upgrades and reboots on the 6th at 04:00. Check them with
+`systemctl list-timers 'nextcloud-*'` and `journalctl -u nextcloud-preview-pregenerate`.
+The Preview Generator app must be enabled in Nextcloud.
+
 Homepage widget token (optional; kept out of this public repo):
 
 ```bash
