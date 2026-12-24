@@ -56,7 +56,15 @@ jobs:
           fi
 
           echo "Kernel version changed ($last -> $current) -- triggering surface-kernel-build.yml"
-          gh workflow run surface-kernel-build.yml --repo "${{ github.repository }}"
+          # Raw REST call, not `gh workflow run`: this job runs on
+          # [self-hosted, linux] (the gitrunner pool), which has Nix
+          # installed but not the gh CLI -- same issue flake-update.yml's
+          # "Trigger surface kernel check" step already works around.
+          curl -sS -f -X POST \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/surface-kernel-build.yml/dispatches" \
+            -d '{"ref":"main"}'
 
           echo "$current" > .github/surface-kernel-version-seen
           git config user.name "github-actions[bot]"
