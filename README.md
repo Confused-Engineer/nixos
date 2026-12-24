@@ -2,7 +2,7 @@
 # nixos
 
 Multi-machine NixOS configuration in the [dendritic
-pattern](https://github.com/mightyiam/dendritic): one flake, sixteen
+pattern](https://github.com/mightyiam/dendritic): one flake, seventeen
 hosts, where **every `.nix` file under `modules/` is a
 [flake-parts](https://flake.parts) module** and is loaded automatically by
 [import-tree](https://github.com/vic/import-tree). No file is imported by
@@ -36,6 +36,7 @@ contributes, and hosts pick the features they want by name.
         ├── controller/  music-assist/   # container hosts
         ├── dns1/  dns2/      # Blocky DNS resolvers
         ├── opencloud/        # OpenCloud against an external lldap
+        ├── nextcloud/        # Nextcloud AIO (Docker) + NFS borg backups
         ├── hermes/           # headless Hermes agent VM (CLI + signal-cli)
         └── nixswarm-{1,2,3}/ # Docker Swarm nodes (NFS + keepalived VIP)
 ```
@@ -229,6 +230,45 @@ directory (`OC_LDAP_SERVER_WRITE_ENABLED=false`).
 writes the internal service-to-service secrets to
 `/etc/opencloud/opencloud.yaml` — back that file up alongside the data
 disk; without it a rebuilt host can't read the existing storage.
+
+## `nextcloud` (Nextcloud All-in-One)
+
+`modules/hosts/nextcloud` is a `server-template` clone running **Nextcloud
+AIO** on the real Docker daemon. It is a port of the old Docker Compose VM:
+the same mastercontainer settings (`APACHE_PORT=11000`,
+`NEXTCLOUD_DATADIR=/mnt/ncdata`, 75G upload limit), plus `dockerproxy` for
+homepage. AIO manages its own containers. NixOS only provides Docker, the
+mastercontainer, the datadir disk and the backup share. Traefik terminates TLS
+for `nc.a5f.org` outside this repo and forwards to `:11000`. The AIO admin
+interface is at `https://<VM IP>:8080` (self-signed).
+
+**In Proxmox:** same as `server-template`, plus a **second SCSI disk** on
+the same `VirtIO SCSI single` controller so it lands on `/dev/sdb`. disko
+formats it and mounts it at `/mnt/ncdata`. Size it for the Nextcloud data,
+and give the VM 4GB+ RAM and a 40GB+ OS disk for the AIO images. The
+TrueNAS export `10.87.6.21:/mnt/Data/NC-Backup` has to allow the new VM's
+IP. It is mounted at `/mnt/backup`.
+
+Install with the standard `server-template` procedure, substituting
+`#nextcloud` in both commands (disko wipes **both** `sda` and `sdb`).
+
+**Moving over from the old VM** (AIO's own backup/restore):
+
+1. On the old VM, in the AIO interface: stop containers, **Create backup**
+   to `/mnt/backup`, and note the borg encryption password.
+2. Shut the old VM down, or at least stop its containers, so the two
+   instances never run at the same time.
+3. On the new VM, open `https://<VM IP>:8080` and choose **restore former
+   AIO instance from backup**. Use `/mnt/backup` and the borg password.
+   `NEXTCLOUD_DATADIR` is the same `/mnt/ncdata`, which a restore requires.
+4. Point Traefik's `nc.a5f.org` route at the new VM's IP, port 11000.
+
+Homepage widget token (optional; kept out of this public repo):
+
+```bash
+echo 'homepage.widget.key=<token>' > /etc/nextcloud-aio.labels   # 0600, created by tmpfiles
+systemctl restart docker-nextcloud-aio-mastercontainer
+```
 
 ## Adding a new custom package
 
