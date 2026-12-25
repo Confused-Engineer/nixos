@@ -277,7 +277,6 @@ in
               # Signal adapter backend: Hermes talks to
               # `signal-cli daemon --http 127.0.0.1:8080`.
               signal-cli
-              inputs.claude-code-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
             ];
 
             home.username = "david";
