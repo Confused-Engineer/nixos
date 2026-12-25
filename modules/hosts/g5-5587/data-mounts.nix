@@ -1,6 +1,5 @@
-# Shared ext4 data disks for g5-5587, used by both the default config and
-# the SteamOS specialisation. `nofail` so a missing/unplugged disk never blocks
-# boot.
+# Shared ext4 data disks for g5-5587. `nofail` so a missing/unplugged
+# disk never blocks boot.
 {
   flake.modules.nixos.g5-5587 =
     let

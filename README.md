@@ -56,8 +56,7 @@ contributes, and hosts pick the features they want by name.
   The one exception is desktop sessions (`de-cosmic`, `de-gnome`, `de-kde`,
   `de-kodi`). They keep `custom.de-<name>.enable` (default on), because a
   specialisation inherits all of its parent's imports and needs a way to
-  switch the session off (see the `steamos` and kodi `desktop`
-  specialisations).
+  switch the session off (see the kodi `desktop` specialisation).
 - **Options are named after the aspect.** Anything an aspect lets a host
   tune lives under `custom.<aspect>.*`, e.g. `custom.firefox.privacy`,
   `custom.gpu-nvidia.open`, `custom.container-host.engine`,
@@ -66,7 +65,7 @@ contributes, and hosts pick the features they want by name.
   declares `flake.nixosConfigurations.<host>` (choosing stable `nixpkgs` or
   `nixpkgs-unstable`) and the host module `flake.modules.nixos.<host>`.
   Every other file in that directory (`hardware.nix`, `data-mounts.nix`,
-  `steam-os.nix`, `containers.nix`, `home.nix`, …) adds to the same
+  `docker.nix`, `containers.nix`, `home.nix`, …) adds to the same
   `flake.modules.nixos.<host>`, and the module system merges them.
 - **Shared values without relative imports.** Inside a module, other
   aspects are `self.modules.<class>.<name>`, helpers are
@@ -158,7 +157,7 @@ clone) or rebuilt onto their own flake host entry.
 `modules/hosts/hermes` is a headless Proxmox VM for the Hermes agent
 **CLI**, reached over SSH. No desktop session, display manager or
 remote-desktop server. Unstable, lean home-manager (`hermes`,
-`signal-cli`, nixd/nixfmt, claude-code; not the full `users/david.nix`).
+`signal-cli`, nixd/nixfmt; not the full `users/david.nix`).
 SSH is key-only as `david`; root has no SSH.
 
 **In Proxmox:** same as `server-template` (keep the default display for console access),

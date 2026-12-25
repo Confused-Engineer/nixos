@@ -2,8 +2,9 @@
 #
 # Desktop sessions are the one kind of aspect that keeps an `enable`
 # option (default on when imported): a specialisation inherits everything
-# its parent imports, so `custom.de-cosmic.enable = lib.mkForce false;`
-# is how e.g. the steamos specialisation swaps the session out.
+# its parent imports, so `custom.de-<name>.enable = false;` is how a
+# specialisation swaps the session out (e.g. kodi's `desktop` specialisation
+# turns de-kodi off and imports de-cosmic).
 { self, ... }:
 {
   flake.modules.nixos.de-cosmic =

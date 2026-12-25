@@ -1,7 +1,6 @@
 # g5-5587 — Dell G5 5587 (2018), i7 + GTX 1060 Optimus laptop.
 # Pascal dGPU → closed driver (open = false) with PRIME offload against the
-# Intel iGPU. `steam-os.nix` adds a boot-menu specialisation that drops the
-# DE and boots straight into Steam Big Picture.
+# Intel iGPU.
 { inputs, self, ... }:
 {
   flake.nixosConfigurations.g5-5587 = inputs.nixpkgs-unstable.lib.nixosSystem {

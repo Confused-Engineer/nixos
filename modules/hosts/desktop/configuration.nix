@@ -3,11 +3,9 @@
 # each adding to `flake.modules.nixos.desktop`:
 #   hardware.nix     generated hardware config
 #   data-mounts.nix  extra data disks + TrueNAS share
-#   steam-os.nix     `steamos` boot-menu specialisation
 #   docker.nix       `docker` boot-menu specialisation
-#   stable-kernel.nix `stable-kernel` boot-menu specialisation (mainline kernel)
-#   zen-kernel.nix   `zen-kernel` boot-menu specialisation (latest zen kernel)
-#   cachyos-kernel.nix `cachyos-kernel` boot-menu specialisation (CachyOS kernel, via chaotic-nyx)
+#   latest-kernel.nix `latest-kernel` boot-menu specialisation (mainline latest kernel)
+#   stable-kernel.nix `stable-kernel` boot-menu specialisation (mainline LTS kernel)
 #   home.nix         desktop-only home-manager additions for david
 { inputs, self, ... }:
 {
@@ -39,8 +37,8 @@
         yubikey
         system-api
       ] ++ [
-        # chaotic-nyx: provides pkgs.linuxPackages_cachyos for the
-        # cachyos-kernel specialisation (cachyos-kernel.nix). Only imported
+        # chaotic-nyx: provides pkgs.linuxPackages_cachyos, the default
+        # kernel (boot.kernelPackages below). Only imported
         # here, not globally, so other hosts don't pick up its overlay.
         inputs.chaotic.nixosModules.default
       ];

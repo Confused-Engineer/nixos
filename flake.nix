@@ -9,7 +9,7 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    # CachyOS kernel + friends, for desktop's cachyos-kernel specialisation.
+    # CachyOS kernel + friends: desktop's default kernel (linuxPackages_cachyos).
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
     # Nous Research's Hermes agent. Not pinned to our nixpkgs on purpose:
     # upstream's modules use their own locked, tested build.

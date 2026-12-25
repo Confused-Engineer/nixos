@@ -26,7 +26,7 @@
         services.flatpak.enable = true;
 
         # Flatpak asserts on xdg.portal.enable. Normally a DE module turns portals
-        # on, but specialisations that drop the DE (e.g. steamos) still inherit
+        # on, but a specialisation that drops the DE would still inherit
         # flatpak, so own the requirement here instead. mkDefault leaves a
         # DE free to override; the gtk backend is the generic fallback for sessions
         # with no desktop-specific portal of their own.

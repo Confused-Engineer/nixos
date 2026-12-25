@@ -1,6 +1,5 @@
-# Shared ext4 data disks for the desktop, used by both the default config and
-# the SteamOS specialisation. `nofail` so a missing/unplugged disk never blocks
-# boot.
+# Shared ext4 data disks for the desktop. `nofail` so a missing/unplugged
+# disk never blocks boot.
 {
   flake.modules.nixos.desktop =
     let
