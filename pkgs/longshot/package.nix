@@ -16,11 +16,11 @@
 
 let
   pname = "longshot";
-  version = "1.2.0";
+  version = "2.3.0";
 
   src = fetchurl {
     url = "https://git.magicbean.dev/MagicBeanDev/LongshotLauncher/releases/download/v${version}/LongshotLauncher-v${version}-x86_64.AppImage";
-    hash = "sha256-wenmjtfeeIlfXEPG7b7FvCUlTYCyOkb4Vt+ygeWYgzo=";
+    hash = "sha256-eS8eeRmY33piPWXYZEEIIY5WAc8Bmo2efzDUOgFA/DI=";
   };
 
   appimageContents = appimageTools.extract { inherit pname version src; };
