@@ -1,8 +1,9 @@
 # Docker Swarm node: nixswarm-1/2/3 all import this, replacing the Ubuntu
 # Swarm-1/2/3 VMs. Three things on top of container-host:
 #   - the real Docker daemon instead of podman (Swarm is Docker-only)
-#   - the shared NFS config share from swarm-nfs, mounted on every node so a
-#     service can land on any of them and find its bind mounts
+#   - the NFS client only: stacks (deployed by doco-cd) mount their data from
+#     swarm-nfs as Docker NFS volumes, so a task finds it on whichever node it
+#     lands, and no host-level share is mounted
 #   - keepalived holding a floating VIP, so clients and Traefik point at one
 #     address that survives a node going down. Per-host files only pick
 #     `vip.priority`: highest live node holds it, and it moves back to the
@@ -89,31 +90,15 @@ in
         services.resolved.settings.Resolve.DNSStubListener = "no";
         environment.etc."resolv.conf".source = lib.mkForce "/run/systemd/resolve/resolv.conf";
 
-        # Same options as the old nodes' fstab line. `hard` so a swarm-nfs blip
-        # stalls I/O and resumes rather than handing containers EIO mid-write.
-        # nofail keeps an NFS outage from dropping boot into emergency mode;
-        # docker waits on the mount below instead.
-        fileSystems."/mnt/configs" = {
-          device = "10.87.6.20:/mnt/configs";
-          fsType = "nfs";
-          options = [
-            "rw"
-            "nconnect=16"
-            "tcp"
-            "hard"
-            "intr"
-            "timeo=600"
-            "retrans=2"
-            "rsize=524288"
-            "wsize=524288"
-            "nofail"
-          ];
-        };
-
-        # Don't let Docker start tasks against an empty local /mnt/configs if
-        # the share isn't mounted — they'd write their config onto this VM's
-        # root disk and come up looking freshly installed.
-        systemd.services.docker.unitConfig.RequiresMountsFor = [ "/mnt/configs" ];
+        # No host-level /mnt/configs mount: every stack mounts its data as a
+        # Docker NFS volume, which Docker mounts itself on the node running the
+        # task, and an unreachable share fails that task instead of letting it
+        # start against an empty local directory. Keep the NFS client tooling,
+        # since the host mount was what pulled it in: rpc.statd is needed for
+        # NFSv3 file locking on those volumes (without it, v3 mounts need
+        # `nolock`). Any new stack must use an NFS volume, not a bind mount
+        # under /mnt/configs, or it would write onto this VM's root disk.
+        boot.supportedFilesystems.nfs = true;
 
         services.keepalived = {
           enable = true;

@@ -1,7 +1,7 @@
 # Proxmox VM clone of server-template, running as a Docker Swarm node —
 # replaces the Ubuntu Swarm-1/2/3 VMs. The proxmox-vm and container-host
 # aspects carry the shared disk/OS boilerplate; the swarm-node aspect
-# carries Docker, the /mnt/configs NFS share, and the keepalived VIP
+# carries Docker, the NFS client, and the keepalived VIP
 # (modules/virtualization/swarm-node.nix). nixswarm-1/2/3 differ only in
 # hostname, VIP priority and upgrade day.
 { inputs, self, ... }:
