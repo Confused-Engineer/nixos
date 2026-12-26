@@ -2,7 +2,7 @@
 # nixos
 
 Multi-machine NixOS configuration in the [dendritic
-pattern](https://github.com/mightyiam/dendritic): one flake, seventeen
+pattern](https://github.com/mightyiam/dendritic): one flake, eighteen
 hosts, where **every `.nix` file under `modules/` is a
 [flake-parts](https://flake.parts) module** and is loaded automatically by
 [import-tree](https://github.com/vic/import-tree). No file is imported by
@@ -37,6 +37,7 @@ contributes, and hosts pick the features they want by name.
         ├── dns1/  dns2/      # Blocky DNS resolvers
         ├── opencloud/        # OpenCloud against an external lldap
         ├── nextcloud/        # Nextcloud AIO (Docker) + NFS borg backups
+        ├── swarm-nfs/        # NFS server for the swarm stacks (/mnt/configs)
         ├── hermes/           # headless Hermes agent VM (CLI + signal-cli)
         └── nixswarm-{1,2,3}/ # Docker Swarm nodes (NFS + keepalived VIP)
 ```
@@ -275,6 +276,40 @@ Homepage widget token (optional; kept out of this public repo):
 echo 'homepage.widget.key=<token>' > /etc/nextcloud-aio.labels   # 0600, created by tmpfiles
 systemctl restart docker-nextcloud-aio-mastercontainer
 ```
+
+## `swarm-nfs` (NFS server for the swarm)
+
+`modules/hosts/swarm-nfs` is a `server-template` clone that serves
+`/mnt/configs` to the swarm stacks, replacing the Ubuntu swarm-nfs VM 1:1:
+the same export line, `manage-gids`, 8 threads, v3 + v4. It uses DHCP; the
+**10.87.6.20 reservation lives in UniFi**, and stacks address the share by
+that IP.
+
+**In Proxmox:** same as `server-template` (a ~16GB OS disk is plenty), plus
+a **second SCSI disk** for the share on the same `VirtIO SCSI single`
+controller, so it lands on `/dev/sdb`. disko formats it and mounts it at
+`/mnt/configs`; enlarging it in Proxmox later grows it in place.
+**Don't attach the old data disk until after install:** disko wipes sda AND
+sdb. Install with the `server-template` procedure, substituting
+`#swarm-nfs` in both commands.
+
+**Copying the data over from the old disk** (restored from a swarm-nfs
+backup, so the old VM stays untouched), with the swarm stopped:
+
+```bash
+# attach the restored old data disk as a third disk (sdc), then:
+mkdir -p /mnt/old-configs
+mount -o ro /dev/disk/by-uuid/2493caf9-c6fa-4f55-873d-114b439d3dbb /mnt/old-configs
+nix shell nixpkgs#rsync -c rsync -aHAX --numeric-ids --info=progress2 \
+  /mnt/old-configs/ /mnt/configs/
+nix shell nixpkgs#rsync -c rsync -aHAXn --numeric-ids --checksum --delete -i \
+  /mnt/old-configs/ /mnt/configs/        # verify: prints nothing when identical
+umount /mnt/old-configs && rmdir /mnt/old-configs   # then detach sdc in Proxmox
+```
+
+**Cutover:** the old VM stays off; move the 10.87.6.20 UniFi reservation to
+this VM's MAC (or give this VM the old MAC, `bc:24:11:88:f3:7f`), reboot it,
+check `exportfs -v`, then start the swarm nodes.
 
 ## Adding a new custom package
 
