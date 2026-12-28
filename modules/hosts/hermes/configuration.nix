@@ -185,7 +185,8 @@ in
               enable = true;
               settings = {
                 model.provider = "anthropic";
-                model.default = "claude-sonnet-5";
+                model.default = "claude-opus-5-5";
+                agent.reasoning_effort = "medium";
                 # Don't borrow Claude Code's Pro login (~/.claude): Hermes
                 # can't bill a Pro plan, and claude itself keeps using it.
                 auth.adopt_external_logins = false;
