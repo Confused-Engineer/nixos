@@ -144,6 +144,7 @@
         vintagestory
         hookshot
         longshot
+        openrac
 
         stable.pcsx2
         stable.rpcs3
