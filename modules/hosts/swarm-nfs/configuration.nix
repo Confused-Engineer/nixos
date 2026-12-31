@@ -33,7 +33,7 @@
       # (6). A reboot here stalls storage for the whole swarm for a minute or
       # two (clients use `hard` mounts and resume), so it must never share a
       # day with a swarm node.
-      custom.container-host.autoUpgrade.day = 7;
+      custom.auto-upgrade.day = 7;
 
       # -----------------------------------------------------------------------
       # The export, identical to the old VM's /etc/exports. no_root_squash:

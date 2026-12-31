@@ -23,7 +23,7 @@
       container-host
     ];
 
-    custom.container-host.autoUpgrade.enable = false;
+    custom.auto-upgrade.enable = false;
 
     networking.hostName = "server-template";
 

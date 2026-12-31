@@ -22,7 +22,7 @@
     ];
 
     custom.swarm-node.vip.priority = 100; # 1 = 150 (primary), 2 = 100, 3 = 50
-    custom.container-host.autoUpgrade.day = 2; # 1st/2nd/3rd; dns1/dns2 take the 4th/5th
+    custom.auto-upgrade.day = 2; # 1st/2nd/3rd; dns1/dns2 take the 4th/5th
 
     networking.hostName = "nixswarm-2";
 

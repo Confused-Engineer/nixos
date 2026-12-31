@@ -23,7 +23,7 @@
       blocky
     ];
 
-    custom.lxc-host.autoUpgrade.day = 4;
+    custom.auto-upgrade.day = 4;
 
     networking.hostName = "dns1";
 

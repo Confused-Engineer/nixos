@@ -1,26 +1,12 @@
-# Workstation baseline: the `david` user, weekly auto-upgrade, networking,
-# printing, firmware updates, fonts.
+# Workstation baseline: the `david` user, weekly auto-upgrade (the
+# auto-upgrade aspect's defaults), networking, printing, firmware updates,
+# fonts.
+{ self, ... }:
 {
   flake.modules.nixos.settings-baseline =
-    { pkgs, config, ... }:
+    { pkgs, ... }:
     {
-      nix.settings.experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
-
-      system.autoUpgrade = {
-        enable = true;
-        flake = "github:Confused-Engineer/nixos#${config.networking.hostName}";
-        flags = [
-          "--refresh"
-          "--no-write-lock-file"
-        ];
-        dates = "Sun 08:00";
-        operation = "boot";
-        randomizedDelaySec = "30min";
-        allowReboot = false;
-      };
+      imports = [ self.modules.nixos.auto-upgrade ];
 
       networking.networkmanager.enable = true;
 

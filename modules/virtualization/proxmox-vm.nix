@@ -4,7 +4,7 @@
 { inputs, ... }:
 {
   flake.modules.nixos.proxmox-vm =
-    { config, lib, ... }:
+    { lib, ... }:
     {
       imports = [ inputs.disko.nixosModules.disko ];
 
@@ -57,33 +57,22 @@
 
       nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 
-      # ---------------------------------------------------------------------
-      # Gentle, reliable self-updates. These VMs are small and run real
-      # services, so an unattended `nixos-upgrade` (or any local build) should
-      # take longer rather than starve the services or run out of memory and
-      # fail. Most of an upgrade comes from attic / cache.nixos.org anyway;
-      # this matters for the few things that have to build locally.
-      # mkDefault throughout, so one host can loosen it if it ever needs to.
-      # ---------------------------------------------------------------------
-      nix.settings = {
-        # One derivation at a time, one core each: at most a single compiler
-        # in memory, and the other vCPUs stay free for the services.
-        max-jobs = lib.mkDefault 1;
-        cores = lib.mkDefault 1;
-        # If a cache is unreachable or misses a path, build it locally instead
-        # of failing the whole upgrade.
-        fallback = lib.mkDefault true;
-        # Ride out a flaky network instead of failing a download.
-        connect-timeout = lib.mkDefault 15;
-        download-attempts = lib.mkDefault 10;
-      };
+      # Proxmox metrics/actions (shutdown, status, IP reporting) go through
+      # the guest agent.
+      services.qemuGuest.enable = true;
 
-      # Builds run at the lowest priority. `batch` (not `idle`) so a busy VM
-      # still gives them CPU time and the upgrade finishes; I/O stays
-      # best-effort at the lowest priority for the same reason.
-      nix.daemonCPUSchedPolicy = lib.mkDefault "batch";
-      nix.daemonIOSchedClass = lib.mkDefault "best-effort";
-      nix.daemonIOSchedPriority = lib.mkDefault 7;
+      # Grow root to fill the disk on every boot, not just once at install
+      # time — covers a VM whose virtual disk got resized bigger in Proxmox
+      # later. `growPartition` extends the GPT partition itself (no-op if
+      # already full size); `autoResize` then grows the ext4 filesystem to
+      # match via `x-systemd.growfs`. Both are needed.
+      boot.growPartition = true;
+      fileSystems."/".autoResize = true;
+
+      # Weekly TRIM so blocks freed by nix GC / container prunes actually get
+      # returned to Proxmox's (thin-provisioned) storage, not just freed
+      # inside the VM's own filesystem.
+      services.fstrim.enable = true;
 
       # The disko layout has no swap partition. Compressed RAM swap gives a
       # memory spike from evaluation or a build somewhere to go besides the
@@ -91,21 +80,6 @@
       zramSwap = {
         enable = lib.mkDefault true;
         memoryPercent = lib.mkDefault 50;
-      };
-
-      # A failed upgrade (network blip, cache down, OOM) retries instead of
-      # waiting for the next scheduled run, which is a month away on the
-      # container hosts. Three attempts, 15 minutes apart. `persistent` (on by
-      # default) already catches up on a run missed while the VM was off.
-      systemd.services.nixos-upgrade = lib.mkIf config.system.autoUpgrade.enable {
-        serviceConfig = {
-          Restart = "on-failure";
-          RestartSec = "15min";
-        };
-        unitConfig = {
-          StartLimitIntervalSec = "2h";
-          StartLimitBurst = 3;
-        };
       };
     };
 }

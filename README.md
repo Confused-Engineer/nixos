@@ -26,9 +26,11 @@ contributes, and hosts pick the features they want by name.
     │   └── ssh-keys.nix      # authorized SSH keys, single source (`config.sshKeys`)
     ├── apps/                 # firefox, flatpak, lact, steam, bash, mangohud, streamcontroller, hermes-gateway
     ├── hardware/             # controller-xbox, gpu-nvidia, headset-arctis-nova-pro
-    ├── os/                   # boot, gc, settings-common, settings-baseline, yubikey, de-cosmic
+    ├── os/                   # boot, gc, auto-upgrade, locale, nix-throttle, settings-common,
+    │                         #   settings-baseline, yubikey, de-cosmic
     ├── systemd/              # system-api
-    ├── virtualization/       # proxmox-vm (+ disko), container-host, lxc-host, blocky, swarm-node
+    ├── virtualization/       # server-base, proxmox-vm (+ disko), container-host, lxc-host,
+    │                         #   blocky, swarm-node
     └── hosts/<host>/         # one directory per machine (see below)
         ├── desktop/  laptop/  g5-5587/  surface/
         ├── attic/            # atticd binary cache
