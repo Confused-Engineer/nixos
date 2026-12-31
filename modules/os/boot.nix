@@ -1,5 +1,6 @@
-# Boot loader: set exactly one of `fancy.enable` (limine + plymouth) or
-# `systemd` (plain systemd-boot).
+# Boot loader: `custom.boot.loader` picks limine (with plymouth, the
+# "fancy" boot) or plain systemd-boot. No default, so every host that
+# imports this states its loader.
 {
   flake.modules.nixos.boot =
     {
@@ -13,24 +14,23 @@
     in
     {
       options.custom.boot = {
-        # Pick exactly one of these two. The previous version silently
-        # disabled systemd-boot whenever fancy was on, which made the
-        # `systemd` option essentially dead code. Now they're explicit
-        # alternatives and asserting both is a hard error.
-        fancy = {
-          enable = lib.mkEnableOption "limine + plymouth pretty boot";
-          secureBoot = lib.mkEnableOption "secure boot for fancy boot";
+        loader = lib.mkOption {
+          type = lib.types.enum [
+            "limine"
+            "systemd-boot"
+          ];
+          description = "`limine` = limine + plymouth pretty boot; `systemd-boot` = plain systemd-boot.";
         };
 
-        systemd = lib.mkEnableOption "plain systemd-boot loader";
+        secureBoot = lib.mkEnableOption "secure boot (limine only)";
       };
 
       config = lib.mkMerge [
         {
           assertions = [
             {
-              assertion = !(cfg.fancy.enable && cfg.systemd);
-              message = "custom.boot: pick either fancy.enable or systemd, not both.";
+              assertion = cfg.secureBoot -> cfg.loader == "limine";
+              message = "custom.boot.secureBoot is only supported with loader = \"limine\".";
             }
           ];
 
@@ -38,17 +38,16 @@
           boot.loader.efi.canTouchEfiVariables = true;
         }
 
-        # Plain systemd-boot.
-        (lib.mkIf cfg.systemd {
+        (lib.mkIf (cfg.loader == "systemd-boot") {
           boot.loader.systemd-boot.enable = true;
         })
 
-        # Fancy: limine + plymouth + kernel-quiet tweaks.
-        (lib.mkIf cfg.fancy.enable {
+        # limine + plymouth + kernel-quiet tweaks.
+        (lib.mkIf (cfg.loader == "limine") {
           boot = {
             loader.limine = {
               enable = true;
-              secureBoot.enable = cfg.fancy.secureBoot;
+              secureBoot.enable = cfg.secureBoot;
             };
 
             plymouth = {
@@ -61,7 +60,6 @@
               ];
             };
 
-            # initrd.systemd.enable = true;
             consoleLogLevel = 0;
             kernelParams = [
               "quiet"

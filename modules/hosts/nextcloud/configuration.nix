@@ -14,12 +14,9 @@
 # Install and migration steps (disko wipes sda AND sdb; restoring the old
 # instance from its borg backup on the NFS share) are in README.md
 # "nextcloud".
-{ inputs, self, ... }:
+{ self, ... }:
 {
-  flake.nixosConfigurations.nextcloud = inputs.nixpkgs.lib.nixosSystem {
-    system = "x86_64-linux";
-    modules = [ self.modules.nixos.nextcloud ];
-  };
+  hosts.nextcloud = { };
 
   flake.modules.nixos.nextcloud =
     { ... }:

@@ -22,13 +22,13 @@
             "moderate"
             "permissive"
           ];
-          default = "permissive";
+          default = "strict";
           description = "Privacy preset applied to Firefox preferences.";
         };
 
         homepage = lib.mkOption {
           type = lib.types.str;
-          default = "https://www.google.com";
+          default = "https://hp.a5f.org/";
           description = "Firefox home page.";
         };
       };
