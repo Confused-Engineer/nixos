@@ -35,10 +35,14 @@
 
         gpu-nvidia = {
           open = false; # Pascal (GTX 1060) — open modules unsupported
-          prime.enable = true;
-          # ponytail: placeholder bus IDs — set from `lspci | grep -E 'VGA|3D'`.
-          # G5 5587 is typically intel 00:02.0, nvidia 01:00.0 (the defaults),
-          # but confirm on the box before trusting them.
+          prime = {
+            enable = true;
+            # The values this host has always used (the old option defaults).
+            # Typical for a G5 5587, not yet confirmed on the box: check with
+            # `lspci | grep -E 'VGA|3D'` (00:02.0 -> "PCI:0:2:0").
+            intelBusId = "PCI:0:2:0";
+            nvidiaBusId = "PCI:1:0:0";
+          };
         };
 
         de-cosmic = {
@@ -54,8 +58,6 @@
       };
 
       networking.hostName = "g5-5587";
-      networking.firewall.enable = false;
-
 
       services.power-profiles-daemon.enable = true;
       powerManagement.enable = true;

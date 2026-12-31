@@ -19,17 +19,19 @@
 
         prime = {
           enable = lib.mkEnableOption "PRIME render offload (Optimus laptops)";
-          # ponytail: placeholders — read real values with `lspci | grep -E 'VGA|3D'`
-          # then convert e.g. 00:02.0 -> "PCI:0:2:0", 01:00.0 -> "PCI:1:0:0".
+          # No defaults: a wrong bus ID fails silently at runtime, so a PRIME
+          # host has to state its own. Only read when prime.enable is set.
+          # Read them with `lspci | grep -E 'VGA|3D'`, then convert e.g.
+          # 00:02.0 -> "PCI:0:2:0", 01:00.0 -> "PCI:1:0:0".
           intelBusId = lib.mkOption {
             type = lib.types.str;
-            default = "PCI:0:2:0";
-            description = "Bus ID of the Intel iGPU (PLACEHOLDER — set per host).";
+            example = "PCI:0:2:0";
+            description = "Bus ID of the Intel iGPU.";
           };
           nvidiaBusId = lib.mkOption {
             type = lib.types.str;
-            default = "PCI:1:0:0";
-            description = "Bus ID of the NVIDIA dGPU (PLACEHOLDER — set per host).";
+            example = "PCI:1:0:0";
+            description = "Bus ID of the NVIDIA dGPU.";
           };
         };
       };

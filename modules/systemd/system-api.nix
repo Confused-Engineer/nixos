@@ -11,7 +11,8 @@
       systemd.services.systemapi = {
         enable = true;
         description = "System API for Home Assistant";
-        wantedBy = [ "network.target" ];
+        wantedBy = [ "multi-user.target" ];
+        after = [ "network.target" ];
         serviceConfig = {
           ExecStart = "${pkgs.system-api}/bin/system_api";
           Restart = "on-failure";

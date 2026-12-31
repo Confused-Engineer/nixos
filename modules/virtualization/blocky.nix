@@ -31,7 +31,13 @@
         settings = {
           ports.dns = 53;
 
-          upstreams.groups.default = [ "8.8.8.8" ];
+          # Two independent providers, so one being unreachable doesn't
+          # take DNS down (Blocky queries upstreams in parallel and uses the
+          # fastest healthy answer).
+          upstreams.groups.default = [
+            "8.8.8.8"
+            "1.1.1.1"
+          ];
 
           customDNS = {
             customTTL = "1h";
@@ -55,10 +61,8 @@
             denylists.ads = [
               "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts"
             ];
-            clientGroupsBlock.default = [
-              "ads"
-              "malware"
-            ];
+            # Only lists defined in `denylists` can be referenced here.
+            clientGroupsBlock.default = [ "ads" ];
           };
         };
       };

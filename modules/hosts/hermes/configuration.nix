@@ -270,8 +270,11 @@ in
             # see raw i18n keys like "gateway.clarify.question" instead of
             # real text. try-restart is a no-op if the unit isn't running
             # yet (first install), so this is safe at every activation.
+            # The gateway unit is upstream's `hermes-agent.service` (the one
+            # ordered after signal-cli above), not `hermes-gateway.service`:
+            # try-restart on a unit that doesn't exist is a silent no-op.
             home.activation.restartHermesServices = lib.hm.dag.entryAfter [ "reloadSystemd" ] ''
-              $DRY_RUN_CMD ${pkgs.systemd}/bin/systemctl --user try-restart hermes-gateway.service signal-cli.service 2>&1 || true
+              $DRY_RUN_CMD ${pkgs.systemd}/bin/systemctl --user try-restart hermes-agent.service signal-cli.service 2>&1 || true
             '';
 
             home.packages = with pkgs; [
