@@ -13,7 +13,9 @@
     in
     {
       options.custom.de-cosmic = {
-        strip.enable = lib.mkEnableOption "remove the cosmic-store and other defaults";
+        strip.enable = lib.mkEnableOption "remove the cosmic-store and other defaults" // {
+          default = true;
+        };
         nvidiaFix.hibernate = lib.mkEnableOption "STOP/CONT cosmic-osd around suspend (NVIDIA hibernate fix)";
       };
 

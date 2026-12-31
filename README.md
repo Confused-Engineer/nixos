@@ -18,6 +18,7 @@ contributes, and hosts pick the features they want by name.
 └── modules/                  # every file here is a flake-parts module
     ├── flake-parts.nix       # enables flake.modules, declares flake.lib, systems
     ├── packages.nix          # overlay exposing pkgs/<name> as pkgs.<name>
+    ├── hosts.nix             # hosts.<name> -> flake.nixosConfigurations.<name>
     ├── lib/                  # flake.lib helpers (mkNvidiaSuspendFix)
     ├── base/                 # aspects nearly every host takes:
     │                         #   nixpkgs, binary-cache, home-manager
@@ -36,11 +37,11 @@ contributes, and hosts pick the features they want by name.
         ├── attic/            # atticd binary cache
         ├── server-template/  # disko-partitioned Proxmox VM template
         ├── controller/  music-assist/   # container hosts
-        ├── dns1/  dns2/      # Blocky DNS resolvers
+        ├── dns/              # dns1 + dns2: Blocky DNS resolvers (LXC)
         ├── nextcloud/        # Nextcloud AIO (Docker) + NFS borg backups
         ├── swarm-nfs/        # NFS server for the swarm stacks (/mnt/configs)
         ├── hermes/           # headless Hermes agent VM (CLI + signal-cli)
-        └── nixswarm-{1,2,3}/ # Docker Swarm nodes (NFS + keepalived VIP)
+        └── nixswarm/         # nixswarm-1/2/3: Docker Swarm nodes (NFS + keepalived VIP)
 ```
 
 ## How it fits together
@@ -60,8 +61,11 @@ contributes, and hosts pick the features they want by name.
   `custom.gpu-nvidia.open`, `custom.container-host.engine`,
   `custom.steam.shaderThreads`.
 - **A host is a directory.** `modules/hosts/<host>/configuration.nix`
-  declares `flake.nixosConfigurations.<host>` (choosing stable `nixpkgs` or
-  `nixpkgs-unstable`) and the host module `flake.modules.nixos.<host>`.
+  declares `hosts.<host>` (`hosts.<host>.channel = "unstable";`, or `{ }`
+  for stable `nixpkgs`) and the host module `flake.modules.nixos.<host>`;
+  `modules/hosts.nix` turns each `hosts.<host>` into
+  `flake.nixosConfigurations.<host>`. Groups of identical hosts
+  (`nixswarm/`, `dns/`) generate their members from one file.
   Every other file in that directory (`hardware.nix`, `data-mounts.nix`,
   `docker.nix`, `containers.nix`, `home.nix`, …) adds to the same
   `flake.modules.nixos.<host>`, and the module system merges them.
@@ -283,8 +287,8 @@ check `exportfs -v`, then start the swarm nodes.
 
 ## Adding a new host
 
-1. Create `modules/hosts/<host>/configuration.nix`. Copy the closest
-   existing host. For a server that is usually `modules/hosts/controller/`.
+1. Create `modules/hosts/<host>/configuration.nix` with `hosts.<host>`
+   and `flake.modules.nixos.<host>`. Copy the closest existing host. For a server that is usually `modules/hosts/controller/`.
 2. Optionally add more files to that directory, each defining
    `flake.modules.nixos.<host> = { ... };`. For a machine with real hardware,
    put the `nixos-generate-config --show-hardware-config` output in

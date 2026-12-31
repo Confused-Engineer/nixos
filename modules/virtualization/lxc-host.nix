@@ -3,7 +3,7 @@
 # proxmox-vm.nix; the shared server settings live in server-base.nix.
 # Pulled in by lightweight, trusted-zone-only hosts that don't need a VM's
 # hardware/hypervisor isolation (e.g. dns1/dns2, see
-# modules/hosts/dns1/configuration.nix) and run their service as a plain
+# modules/hosts/dns/configuration.nix) and run their service as a plain
 # NixOS systemd unit instead of a podman/OCI container.
 #
 # Provisioning note: Proxmox can't create a NixOS LXC through its own

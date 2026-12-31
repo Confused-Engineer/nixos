@@ -31,7 +31,7 @@
 
       config = {
         # UEFI + systemd-boot — give the VM an OVMF/EFI disk in Proxmox.
-        custom.boot.systemd = true;
+        custom.boot.loader = "systemd-boot";
 
         # oci-containers defaults to the podman backend (stateVersion >= 22.05),
         # which speaks the Docker API over its own socket rather than
