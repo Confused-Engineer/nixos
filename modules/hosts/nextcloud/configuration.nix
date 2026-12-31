@@ -22,7 +22,7 @@
   };
 
   flake.modules.nixos.nextcloud =
-    { pkgs, ... }:
+    { ... }:
     {
       imports = with self.modules.nixos; [
         nixpkgs
@@ -30,6 +30,8 @@
 
         proxmox-vm
         container-host
+        data-disk
+        docker-socket-proxy
       ];
 
       # AIO only supports the real Docker daemon: the mastercontainer drives
@@ -62,69 +64,16 @@
         ];
       };
 
-      # -----------------------------------------------------------------------
-      # Nextcloud's datadir: a dedicated second disk, same treatment as
-      # attic's. Replaces the old fstab line
+      # Nextcloud's datadir on its own disk (data-disk.nix). It replaces the
+      # old fstab line
       #   /dev/disk/by-uuid/9454f00e-... /mnt/ncdata ext4 defaults,exec,users
-      # with a fresh disk that disko partitions, formats and mounts (and turns
-      # into the matching `fileSystems` entry). ext4 defaults already include
-      # `exec`; `users` only let non-root mount it by hand, which nothing here
-      # needs. NEXTCLOUD_DATADIR in containers.nix points at this path and
-      # must never change after AIO's first install.
-      #
-      # `nofail` keeps a missing disk from blocking boot; docker.service
-      # requires the mount below, so AIO stays down instead of creating a
-      # fresh datadir on the root disk.
-      #
-      # In Proxmox: second disk on the same VirtIO SCSI single controller as
-      # the OS disk, so it shows up as /dev/sdb.
-      # -----------------------------------------------------------------------
-      disko.devices.disk.data = {
-        device = "/dev/sdb";
-        type = "disk";
-        content = {
-          type = "gpt";
-          partitions.data = {
-            size = "100%";
-            content = {
-              type = "filesystem";
-              format = "ext4";
-              mountpoint = "/mnt/ncdata";
-              mountOptions = [
-                "noatime"
-                "nofail"
-              ];
-            };
-          };
-        };
-      };
-
-      # Grow the data disk to fill its virtual disk on every boot (same
-      # unit as swarm-nfs), so enlarging sdb in Proxmox is all it takes to get
-      # more space: growpart extends the partition, then `autoResize`
-      # (x-systemd.growfs) grows ext4 right after mounting. boot.growPartition
-      # only handles the partition under `/`.
-      fileSystems."/mnt/ncdata".autoResize = true;
-      systemd.services.growpart-data = {
-        wantedBy = [ "mnt-ncdata.mount" ];
-        before = [
-          "mnt-ncdata.mount"
-          "shutdown.target"
-        ];
-        after = [ "dev-sdb.device" ];
-        conflicts = [ "shutdown.target" ];
-        unitConfig = {
-          DefaultDependencies = false;
-          ConditionPathExists = "/dev/sdb";
-        };
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          TimeoutSec = "infinity";
-          # growpart returns 1 if the partition is already grown
-          SuccessExitStatus = "0 1";
-          ExecStart = "${pkgs.cloud-utils.guest}/bin/growpart /dev/sdb 1";
-        };
+      # NEXTCLOUD_DATADIR in containers.nix points at this path and must never
+      # change after AIO's first install. Every AIO container (and the datadir
+      # bind mount) lives under Docker, so no Docker without the data disk:
+      # AIO stays down instead of creating a fresh datadir on the root disk.
+      custom.data-disk = {
+        mountpoint = "/mnt/ncdata";
+        requiredBy = [ "docker" ];
       };
 
       # -----------------------------------------------------------------------
@@ -151,10 +100,6 @@
           "nofail"
         ];
       };
-
-      # Every AIO container (and the datadir bind mount) lives under Docker,
-      # so no Docker without the data disk.
-      systemd.services.docker.unitConfig.RequiresMountsFor = [ "/mnt/ncdata" ];
 
       system.stateVersion = "26.05";
     };

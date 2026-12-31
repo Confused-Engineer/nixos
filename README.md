@@ -30,7 +30,7 @@ contributes, and hosts pick the features they want by name.
     │                         #   settings-baseline, yubikey, de-cosmic
     ├── systemd/              # system-api
     ├── virtualization/       # server-base, proxmox-vm (+ disko), container-host, lxc-host,
-    │                         #   blocky, swarm-node
+    │                         #   data-disk, docker-socket-proxy, blocky, swarm-node
     └── hosts/<host>/         # one directory per machine (see below)
         ├── desktop/  laptop/  g5-5587/  surface/
         ├── attic/            # atticd binary cache

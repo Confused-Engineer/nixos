@@ -26,41 +26,17 @@
         nixpkgs
         proxmox-vm
         container-host
+        data-disk
       ];
 
       networking.hostName = "attic";
       networking.firewall.allowedTCPPorts = [ 8080 ];
 
-      # Dedicated second disk for atticd's NAR/chunk store, kept off the OS
-      # disk. Same treatment as proxmox-vm.nix's `main` disk: disko partitions,
-      # formats, and mounts it, and contributes the matching `fileSystems`
-      # entry to the built system — no hand-copied UUID to go stale like the
-      # old host on this machine had. `nofail` (a missing/unplugged disk
-      # shouldn't block boot) is offset by `RequiresMountsFor` on atticd below,
-      # so a missing mount fails loud (atticd won't start) instead of silently
-      # falling through to the root disk.
-      #
-      # In Proxmox: add this as a second disk on the same SCSI controller as
-      # the OS disk (VirtIO SCSI single) so it shows up as /dev/sdb, matching
-      # how the OS disk is guaranteed to land on /dev/sda.
-      disko.devices.disk.data = {
-        device = "/dev/sdb";
-        type = "disk";
-        content = {
-          type = "gpt";
-          partitions.data = {
-            size = "100%";
-            content = {
-              type = "filesystem";
-              format = "ext4";
-              mountpoint = "/mnt/attic";
-              mountOptions = [
-                "noatime"
-                "nofail"
-              ];
-            };
-          };
-        };
+      # atticd's NAR/chunk store lives on its own disk (data-disk.nix);
+      # atticd won't start without it mounted. Postgres stays on the root disk.
+      custom.data-disk = {
+        mountpoint = "/mnt/attic";
+        requiredBy = [ "atticd" ];
       };
 
       services.atticd = {
@@ -74,9 +50,7 @@
 
           jwt = { };
 
-          # Store NARs/chunks on the dedicated ext4 disk mounted at /mnt/attic
-          # (see the disko.devices.disk.data block above). Postgres metadata
-          # stays on the root disk.
+          # The data disk (custom.data-disk above).
           storage = {
             type = "local";
             path = "/mnt/attic";
@@ -132,14 +106,6 @@
       systemd.services.atticd = {
         after = [ "postgresql.service" ];
         requires = [ "postgresql.service" ];
-
-        # Hard-fail startup instead of silently writing to the root disk if
-        # /mnt/attic (data-mounts.nix, `nofail`) didn't actually mount — a
-        # config the old host on this machine got bitten by: a wrong disk UUID
-        # lets `nofail` boot clean while atticd quietly starts writing NARs
-        # into the root filesystem, corrupting large uploads once it filled up.
-        # This makes that failure loud (atticd won't start) instead of silent.
-        unitConfig.RequiresMountsFor = [ "/mnt/attic" ];
 
         # atticd runs under a systemd DynamicUser, so /mnt/attic (owned by root
         # from the mount) isn't writable by it out of the box. The `+` prefix

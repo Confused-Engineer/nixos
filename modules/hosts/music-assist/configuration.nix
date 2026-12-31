@@ -16,6 +16,7 @@
 
       proxmox-vm
       container-host
+      docker-socket-proxy
     ];
 
     networking.hostName = "music-assist";

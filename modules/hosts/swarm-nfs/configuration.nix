@@ -17,7 +17,7 @@
   };
 
   flake.modules.nixos.swarm-nfs =
-    { pkgs, ... }:
+    { ... }:
     {
       imports = with self.modules.nixos; [
         nixpkgs
@@ -25,6 +25,7 @@
 
         proxmox-vm
         container-host # shared server baseline; no containers run here
+        data-disk
       ];
 
       networking.hostName = "swarm-nfs";
@@ -88,62 +89,15 @@
           allowedUDPPorts = ports;
         };
 
-      # -----------------------------------------------------------------------
-      # The share's own disk, same layout as attic/nextcloud. Smaller than
-      # the old 64GB disk (which held ~6GB); it grows in place when enlarged
-      # in Proxmox. In Proxmox: second disk on the same VirtIO SCSI single
-      # controller, so it is /dev/sdb at install. Keep the OLD data disk
-      # detached until install is done: disko formats sda and sdb.
-      #
-      # nofail keeps a missing disk from blocking boot; nfs-server requires the
-      # mount (below), so a missing disk takes the share down instead of
-      # exporting an empty directory on the root disk that the swarm would
-      # then fill with fresh configs.
-      # -----------------------------------------------------------------------
-      disko.devices.disk.data = {
-        device = "/dev/sdb";
-        type = "disk";
-        content = {
-          type = "gpt";
-          partitions.data = {
-            size = "100%";
-            content = {
-              type = "filesystem";
-              format = "ext4";
-              mountpoint = "/mnt/configs";
-              mountOptions = [ "nofail" ];
-            };
-          };
-        };
-      };
-
-      systemd.services.nfs-server.unitConfig.RequiresMountsFor = [ "/mnt/configs" ];
-
-      # Grow the data partition to fill its virtual disk on every boot, copied
-      # from nextcloud: growpart extends the partition, then `autoResize`
-      # (x-systemd.growfs) grows ext4 after mounting. boot.growPartition only
-      # handles the partition under `/`.
-      fileSystems."/mnt/configs".autoResize = true;
-      systemd.services.growpart-data = {
-        wantedBy = [ "mnt-configs.mount" ];
-        before = [
-          "mnt-configs.mount"
-          "shutdown.target"
-        ];
-        after = [ "dev-sdb.device" ];
-        conflicts = [ "shutdown.target" ];
-        unitConfig = {
-          DefaultDependencies = false;
-          ConditionPathExists = "/dev/sdb";
-        };
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          TimeoutSec = "infinity";
-          # growpart returns 1 if the partition is already grown
-          SuccessExitStatus = "0 1";
-          ExecStart = "${pkgs.cloud-utils.guest}/bin/growpart /dev/sdb 1";
-        };
+      # The share's own disk (data-disk.nix), smaller than the old 64GB disk
+      # (which held ~6GB); it grows in place when enlarged in Proxmox. Keep
+      # the OLD data disk detached until install is done: disko formats sda
+      # and sdb. nfs-server requires the mount, so a missing disk takes the
+      # share down instead of exporting an empty directory on the root disk
+      # that the swarm would then fill with fresh configs.
+      custom.data-disk = {
+        mountpoint = "/mnt/configs";
+        requiredBy = [ "nfs-server" ];
       };
 
       system.stateVersion = "26.05";
