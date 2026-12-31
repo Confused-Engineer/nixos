@@ -14,7 +14,7 @@
 # lean home with just Hermes, signal-cli and dev tools instead.
 #
 # Not settings-common either: it brings PipeWire/xkb, which a headless VM
-# doesn't use. Locale and timezone are set inline below instead.
+# doesn't use; it imports the `locale` aspect directly instead.
 #
 # Not in the repo (set once on the VM after install):
 #   - david's password: `passwd` (the initialPassword below is a placeholder)
@@ -38,7 +38,7 @@ in
   };
 
   flake.modules.nixos.hermes =
-    { config, pkgs, ... }:
+    { pkgs, ... }:
     {
       imports = with self.modules.nixos; [
         nixpkgs
@@ -48,6 +48,11 @@ in
         proxmox-vm
         boot
         gc
+        locale
+        # Same weekly schedule as the workstations (the aspect's defaults).
+        auto-upgrade
+        # Gentle local builds: a heavy build on this VM starves the gateway.
+        nix-throttle
       ];
 
       # UEFI + systemd-boot — give the VM an OVMF/EFI disk in Proxmox.
@@ -62,22 +67,6 @@ in
         "10.87.10.62"
       ];
 
-      time.timeZone = "America/New_York";
-      i18n.defaultLocale = "en_US.UTF-8";
-
-      # Proxmox guest agent for IP reporting / clean shutdown.
-      services.qemuGuest.enable = true;
-
-      # Grow root to fill the virtual disk when it's enlarged in Proxmox, and
-      # hand freed blocks back to thin storage — same as container-host.nix.
-      boot.growPartition = true;
-      fileSystems."/".autoResize = true;
-      services.fstrim.enable = true;
-
-      nix.settings.experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
       # Let david push unsigned, desktop-built paths (`nixos-rebuild
       # --target-host david@hermes.internal`). Not a real
       # privilege bump: david already has full sudo via wheel.
@@ -85,21 +74,6 @@ in
         "root"
         "david"
       ];
-
-      # Same weekly schedule as settings-baseline (not imported: it also brings
-      # printing, fwupd, gparted/sbctl — nothing a VM uses).
-      system.autoUpgrade = {
-        enable = true;
-        flake = "github:Confused-Engineer/nixos#${config.networking.hostName}";
-        flags = [
-          "--refresh"
-          "--no-write-lock-file"
-        ];
-        dates = "Sun 08:00";
-        operation = "boot";
-        randomizedDelaySec = "30min";
-        allowReboot = false;
-      };
 
       # Hermes Webapp (see services.hermes-agent.settings.webapp below). Only
       # reachable from the LAN/VPN: nothing forwards this port from the WAN.

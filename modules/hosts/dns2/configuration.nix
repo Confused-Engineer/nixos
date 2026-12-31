@@ -16,7 +16,7 @@
       blocky
     ];
 
-    custom.lxc-host.autoUpgrade.day = 5;
+    custom.auto-upgrade.day = 5;
 
     networking.hostName = "dns2";
 

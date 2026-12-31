@@ -42,7 +42,7 @@
       # 1st-of-month 04:00-09:00 window: the build + reboot lands well clear of
       # the ~midnight AIO backup and the Sunday 02:00 file scan, and finishes
       # before the day starts. 1-3 are nixswarm, 4-5 dns1/dns2.
-      custom.container-host.autoUpgrade.day = 6;
+      custom.auto-upgrade.day = 6;
 
       networking.hostName = "nextcloud";
 

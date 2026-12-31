@@ -1,8 +1,13 @@
-# nixpkgs settings every host imports: unfree, the custom-package overlay
-# (modules/packages.nix), and `pkgs.stable`.
+# nixpkgs/nix settings every host imports: flakes, unfree, the
+# custom-package overlay (modules/packages.nix), and `pkgs.stable`.
 { inputs, self, ... }:
 {
   flake.modules.nixos.nixpkgs = {
+    nix.settings.experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+
     nixpkgs = {
       config = {
         allowUnfree = true;

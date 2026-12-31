@@ -20,7 +20,7 @@
   };
 
   flake.modules.nixos.surface =
-    { pkgs, lib, ... }:
+    { pkgs, ... }:
     {
       imports = with self.modules.nixos; [
         nixpkgs
@@ -129,9 +129,8 @@
       # hermes host) -- an unattended timer rebuilding this config would
       # mean an unattended kernel recompile (1+ hour, no binary cache)
       # firing on the laptop itself instead of a dedicated builder.
-      # Rebuilds here are always a manual `nixos-rebuild`. settings-baseline
-      # turns the weekly upgrade on for every workstation, so force it off.
-      system.autoUpgrade.enable = lib.mkForce false;
+      # Rebuilds here are always a manual `nixos-rebuild`.
+      custom.auto-upgrade.enable = false;
 
       networking.firewall = {
         allowedTCPPorts = [ 8080 ];
