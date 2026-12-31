@@ -26,7 +26,7 @@
       };
 
       # Hermes agent: `hermes` CLI + the Hermes Desktop app (launcher entry),
-      # on every host sharing this aspect (desktop, laptop, g5-5587, kodi).
+      # on every host sharing this aspect (desktop, laptop, g5-5587, surface).
       # State lives in ~/.hermes; run `hermes setup` once per host to pick a
       # provider. The gateway/backend service (services.hermes-agent) stays
       # off here -- that's unique to the dedicated `hermes` host so there's
@@ -61,13 +61,6 @@
         apps2samsung
         feishin
         tigervnc
-
-        #(pkgs.kodi.withPackages (
-        #  kp: with kp; [
-        #    jellyfin
-        #    inputstream-adaptive
-        #  ]
-        #))
       ];
     };
 }

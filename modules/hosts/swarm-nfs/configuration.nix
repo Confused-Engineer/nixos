@@ -89,7 +89,7 @@
         };
 
       # -----------------------------------------------------------------------
-      # The share's own disk, same layout as opencloud/nextcloud. Smaller than
+      # The share's own disk, same layout as attic/nextcloud. Smaller than
       # the old 64GB disk (which held ~6GB); it grows in place when enlarged
       # in Proxmox. In Proxmox: second disk on the same VirtIO SCSI single
       # controller, so it is /dev/sdb at install. Keep the OLD data disk
@@ -120,7 +120,7 @@
       systemd.services.nfs-server.unitConfig.RequiresMountsFor = [ "/mnt/configs" ];
 
       # Grow the data partition to fill its virtual disk on every boot, copied
-      # from opencloud: growpart extends the partition, then `autoResize`
+      # from nextcloud: growpart extends the partition, then `autoResize`
       # (x-systemd.growfs) grows ext4 after mounting. boot.growPartition only
       # handles the partition under `/`.
       fileSystems."/mnt/configs".autoResize = true;

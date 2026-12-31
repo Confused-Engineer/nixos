@@ -1,6 +1,6 @@
 # Generic disko-partitioned Proxmox VM disk layout and hardware profile.
 # Pulls in the disko NixOS module itself, so a host gets `disko.devices`
-# (e.g. for a second data disk, see attic/opencloud) just by importing this.
+# (e.g. for a second data disk, see attic/nextcloud) just by importing this.
 { inputs, ... }:
 {
   flake.modules.nixos.proxmox-vm =

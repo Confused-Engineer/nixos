@@ -2,7 +2,7 @@
 # nixos
 
 Multi-machine NixOS configuration in the [dendritic
-pattern](https://github.com/mightyiam/dendritic): one flake, eighteen
+pattern](https://github.com/mightyiam/dendritic): one flake, sixteen
 hosts, where **every `.nix` file under `modules/` is a
 [flake-parts](https://flake.parts) module** and is loaded automatically by
 [import-tree](https://github.com/vic/import-tree). No file is imported by
@@ -24,18 +24,17 @@ contributes, and hosts pick the features they want by name.
     ├── users/
     │   ├── david.nix         # david's home-manager config (part of the home-manager aspect)
     │   └── ssh-keys.nix      # authorized SSH keys, single source (`config.sshKeys`)
-    ├── apps/                 # firefox, flatpak, lact, steam, bash, mangohud, streamcontroller
-    ├── hardware/             # controller-xbox, gpu-nvidia
-    ├── os/                   # boot, gc, settings-common, settings-baseline, yubikey, de-*
-    ├── systemd/              # shizuku-linux, system-api
+    ├── apps/                 # firefox, flatpak, lact, steam, bash, mangohud, streamcontroller, hermes-gateway
+    ├── hardware/             # controller-xbox, gpu-nvidia, headset-arctis-nova-pro
+    ├── os/                   # boot, gc, settings-common, settings-baseline, yubikey, de-cosmic
+    ├── systemd/              # system-api
     ├── virtualization/       # proxmox-vm (+ disko), container-host, lxc-host, blocky, swarm-node
     └── hosts/<host>/         # one directory per machine (see below)
-        ├── desktop/  laptop/  g5-5587/  kodi/
+        ├── desktop/  laptop/  g5-5587/  surface/
         ├── attic/            # atticd binary cache
         ├── server-template/  # disko-partitioned Proxmox VM template
         ├── controller/  music-assist/   # container hosts
         ├── dns1/  dns2/      # Blocky DNS resolvers
-        ├── opencloud/        # OpenCloud against an external lldap
         ├── nextcloud/        # Nextcloud AIO (Docker) + NFS borg backups
         ├── swarm-nfs/        # NFS server for the swarm stacks (/mnt/configs)
         ├── hermes/           # headless Hermes agent VM (CLI + signal-cli)
@@ -54,10 +53,6 @@ contributes, and hosts pick the features they want by name.
   ```nix
   imports = with self.modules.nixos; [ nixpkgs binary-cache steam gpu-nvidia ... ];
   ```
-  The one exception is desktop sessions (`de-cosmic`, `de-gnome`, `de-kde`,
-  `de-kodi`). They keep `custom.de-<name>.enable` (default on), because a
-  specialisation inherits all of its parent's imports and needs a way to
-  switch the session off (see the kodi `desktop` specialisation).
 - **Options are named after the aspect.** Anything an aspect lets a host
   tune lives under `custom.<aspect>.*`, e.g. `custom.firefox.privacy`,
   `custom.gpu-nvidia.open`, `custom.container-host.engine`,
@@ -75,7 +70,7 @@ contributes, and hosts pick the features they want by name.
   need no `specialArgs`.
 - **Files import-tree skips.** Only `*.nix` files are loaded, and any path
   containing `/_` is ignored. Use a `_`-prefixed name for a plain Nix file
-  that isn't a module. Non-Nix files (e.g. `opencloud.env.example`) can sit
+  that isn't a module. Non-Nix files (e.g. a `.env.example`) can sit
   anywhere.
 - **Module order is part of the output.** List options
   (`environment.systemPackages`, `home.packages`, …) merge in module order,
@@ -171,65 +166,14 @@ After first boot (SSH in as `david`, or use the Proxmox console):
 passwd                          # replace the provisioning password (vmtest)
 hermes setup                    # pick a provider / API keys (~/.hermes)
 signal-cli link -n hermes       # link as a secondary device (scan the QR/URI on your phone)
-signal-cli -a +1XXXXXXXXXX daemon --http 127.0.0.1:8080   # Signal backend for Hermes
 hermes gateway setup            # choose Signal, URL http://127.0.0.1:8080
 ```
 
-No Signal or Hermes secrets live in this repo.
-
-## `opencloud` (OpenCloud)
-
-`modules/hosts/opencloud` is a `server-template` clone running **OpenCloud**
-(file sync/share) as a native NixOS service, web UI on `:9200`, all user
-data on a dedicated second disk. Users and groups come from the
-**existing lldap on `10.87.6.10:3890`** (not part of this repo) —
-OpenCloud's built-in IDM is disabled and every login/lookup goes to that
-directory. Traefik terminates TLS for `opencloud.a5f.org` outside this
-repo; the `cloudUrl` / `ldapUri` / `ldapBaseDn` bindings at the top of
-`configuration.nix` are the only place those live.
-
-(An earlier version of this host also ran OnlyOffice DocumentServer,
-integrated over WOPI for in-browser editing — pulled back out, see the
-comment at the top of `configuration.nix` for why. `git log` on that file
-has the working config if this comes back via Collabora or similar.)
-
-**In Proxmox:** same as `server-template`, plus a **second SCSI disk** on
-the same `VirtIO SCSI single` controller so it lands on `/dev/sdb` (disko
-formats it and mounts it at `/var/lib/opencloud`).
-
-Install with the standard `server-template` procedure above, substituting
-`#opencloud` in both the `disko` and `nixos-install` commands (disko will
-wipe **both** `sda` and `sdb`). On first boot the service crash-loops
-until its secrets exist — expected. An annotated template lives at
-`modules/hosts/opencloud/opencloud.env.example`. SSH in as root and:
-
-```bash
-# 1. In the existing lldap's web UI:
-#    - create a user `opencloud` (the read-only bind account) and add it to
-#      the `lldap_strict_readonly` group
-#    - pick (or create) the user that should be the OpenCloud admin
-#    Then grab that user's entryUUID from here, binding as the new account:
-ldapsearch -x -H ldap://10.87.6.10:3890 \
-  -D "uid=opencloud,ou=people,dc=a5f,dc=org" -W \
-  -b "ou=people,dc=a5f,dc=org" "(uid=YOUR_USERNAME)" entryUUID
-
-# 2. OpenCloud secrets — start from the template and fill in the two values
-curl -fsSL https://raw.githubusercontent.com/Confused-Engineer/nixos/main/modules/hosts/opencloud/opencloud.env.example \
-  -o /etc/opencloud.env
-chmod 0600 /etc/opencloud.env
-nano /etc/opencloud.env  # OC_LDAP_BIND_PASSWORD, OC_ADMIN_USER_ID
-systemctl restart opencloud
-```
-
-`OC_ADMIN_USER_ID` is what grants the OpenCloud *Admin* role — every other
-lldap user lands as a regular *User* on first login. User/group management
-stays in lldap; OpenCloud's own admin UI is read-only against the
-directory (`OC_LDAP_SERVER_WRITE_ENABLED=false`).
-
-`opencloud init` runs once on first boot (via `opencloud-init-config`) and
-writes the internal service-to-service secrets to
-`/etc/opencloud/opencloud.yaml` — back that file up alongside the data
-disk; without it a rebuilt host can't read the existing storage.
+The signal-cli daemon (`signal-cli.service`) and the gateway
+(`hermes-agent.service`) are declared user services, kept running by
+linger. signal-cli reads its account number from `SIGNAL_ACCOUNT` in
+`~/.hermes/.env`, the same file the gateway uses. No Signal or Hermes
+secrets live in this repo.
 
 ## `nextcloud` (Nextcloud All-in-One)
 
@@ -422,7 +366,16 @@ accept the key.
 
 ## CI
 
-`.github/workflows/flake-update.yml` runs weekly: updates `flake.lock`,
-builds all three hosts in parallel as a smoke test, and pushes the lock
-update to `main` only if every host built. Manual run via
-`workflow_dispatch`.
+- `flake-update.yml` (daily, 02:00): updates `flake.lock`, evaluates every
+  host, builds one representative host per distinct closure on the
+  self-hosted runners (pushing to attic), and pushes the lock update to
+  `main` only if all of that passed. It then dispatches
+  `surface-kernel-check.yml`.
+- `build.yml` (daily, 05:00): rebuilds the same representative hosts
+  against `main` and pushes them to attic.
+- `eval-hosts.yml` (manual): evaluates every host on a chosen branch,
+  without building. Use it to check a branch.
+- `surface-kernel-check.yml` / `surface-kernel-build.yml`: surface's
+  linux-surface kernel has no binary cache, so it's built separately on the
+  dedicated `surface-builder` runner, and only when its kernel version
+  actually changed.
