@@ -8,10 +8,7 @@
 #   home.nix         desktop-only home-manager additions for david
 { inputs, self, ... }:
 {
-  flake.nixosConfigurations.desktop = inputs.nixpkgs-unstable.lib.nixosSystem {
-    system = "x86_64-linux";
-    modules = [ self.modules.nixos.desktop ];
-  };
+  hosts.desktop.channel = "unstable";
 
   flake.modules.nixos.desktop =
     { pkgs, ... }:
@@ -58,21 +55,9 @@
           ];
         };
 
-        firefox = {
-          disableAccounts = false;
-          privacy = "strict";
-          homepage = "https://hp.a5f.org/";
-        };
-
-        de-cosmic = {
-          strip.enable = true;
-          nvidiaFix.hibernate = false;
-        };
-
         boot = {
-          fancy.enable = true;
-          fancy.secureBoot = true;
-          systemd = false;
+          loader = "limine";
+          secureBoot = true;
         };
       };
 

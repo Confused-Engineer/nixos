@@ -8,12 +8,9 @@
 # template right after install, not run long-term unattended. Clones keep
 # this config until given Proxmox cloud-init metadata or rebuilt onto their
 # own flake host entry (see README.md for the install procedure).
-{ inputs, self, ... }:
+{ self, ... }:
 {
-  flake.nixosConfigurations.server-template = inputs.nixpkgs.lib.nixosSystem {
-    system = "x86_64-linux";
-    modules = [ self.modules.nixos.server-template ];
-  };
+  hosts.server-template = { };
 
   flake.modules.nixos.server-template = {
     imports = with self.modules.nixos; [
