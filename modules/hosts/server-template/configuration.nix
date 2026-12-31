@@ -1,7 +1,8 @@
 # Proxmox VM template — stable NixOS, disko-partitioned, no home-manager.
 # The proxmox-vm and container-host aspects carry all the shared disk/OS
-# boilerplate (modules/virtualization/). This host adds only its
-# containers (containers.nix).
+# boilerplate (modules/virtualization/). The only container is the
+# read-only socket proxy for homepage (docker-socket-proxy), which every
+# clone inherits.
 #
 # autoUpgrade stays off: this box gets shut down and converted to a Proxmox
 # template right after install, not run long-term unattended. Clones keep
@@ -21,6 +22,7 @@
 
       proxmox-vm
       container-host
+      docker-socket-proxy
     ];
 
     custom.auto-upgrade.enable = false;
