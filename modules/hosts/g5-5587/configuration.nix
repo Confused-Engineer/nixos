@@ -15,6 +15,7 @@
         nixpkgs
         binary-cache
         home-manager
+        david-desktop
 
         firefox
         steam

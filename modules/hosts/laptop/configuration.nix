@@ -13,6 +13,7 @@
         nixpkgs
         binary-cache
         home-manager
+        david-desktop
         inputs.nixos-hardware.nixosModules.dell-latitude-5520
 
         firefox
