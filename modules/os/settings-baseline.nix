@@ -1,4 +1,4 @@
-# Workstation baseline: the `david` user, weekly auto-upgrade (the
+# Workstation baseline: the `david` user (users/david.nix) and his groups, weekly auto-upgrade (the
 # auto-upgrade aspect's defaults), networking, printing, firmware updates,
 # fonts.
 { self, ... }:
@@ -6,26 +6,21 @@
   flake.modules.nixos.settings-baseline =
     { pkgs, ... }:
     {
-      imports = [ self.modules.nixos.auto-upgrade ];
+      imports = with self.modules.nixos; [
+        auto-upgrade
+        david
+      ];
 
       networking.networkmanager.enable = true;
 
       services.printing.enable = true;
 
-      users.users.david = {
-        isNormalUser = true;
-        description = "david";
-        # Provisioning password — should be changed on first login. Set via
-        # `passwd` after install. (Not `password` because that's permanent.)
-        initialPassword = "vmtest";
-        extraGroups = [
-          "networkmanager"
-          "wheel"
-          "audio"
-          "openrazer"
-          "dialout"
-        ];
-      };
+      users.users.david.extraGroups = [
+        "networkmanager"
+        "audio"
+        "openrazer"
+        "dialout"
+      ];
 
       services.fwupd.enable = true;
 

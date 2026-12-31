@@ -16,31 +16,35 @@
   flake.modules.nixos.desktop =
     { pkgs, ... }:
     {
-      imports = with self.modules.nixos; [
-        nixpkgs
-        binary-cache
-        home-manager
+      imports =
+        with self.modules.nixos;
+        [
+          nixpkgs
+          binary-cache
+          home-manager
+          david-desktop
 
-        firefox
-        flatpak
-        lact
-        steam
-        controller-xbox
-        headset-arctis-nova-pro
-        gpu-nvidia
-        boot
-        de-cosmic
-        gc
-        settings-common
-        settings-baseline
-        yubikey
-        system-api
-      ] ++ [
-        # chaotic-nyx: provides pkgs.linuxPackages_cachyos, the default
-        # kernel (boot.kernelPackages below). Only imported
-        # here, not globally, so other hosts don't pick up its overlay.
-        inputs.chaotic.nixosModules.default
-      ];
+          firefox
+          flatpak
+          lact
+          steam
+          controller-xbox
+          headset-arctis-nova-pro
+          gpu-nvidia
+          boot
+          de-cosmic
+          gc
+          settings-common
+          settings-baseline
+          yubikey
+          system-api
+        ]
+        ++ [
+          # chaotic-nyx: provides pkgs.linuxPackages_cachyos, the default
+          # kernel (boot.kernelPackages below). Only imported
+          # here, not globally, so other hosts don't pick up its overlay.
+          inputs.chaotic.nixosModules.default
+        ];
 
       custom = {
         flatpak = {

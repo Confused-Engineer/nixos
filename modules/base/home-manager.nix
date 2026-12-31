@@ -1,8 +1,9 @@
-# Home-manager as a NixOS module. modules/users/david.nix adds david's
-# home config to this same aspect. Hosts that want more for david add it
-# themselves, e.g. modules/hosts/desktop/home.nix:
+# Home-manager as a NixOS module, with david's core home (users/david.nix,
+# homeManager.david-core) on every host that imports it. Workstations add
+# the full desktop home with the `david-desktop` aspect; hosts that want
+# more for david add it themselves, e.g. modules/hosts/desktop/home.nix:
 #   home-manager.users.david = { ... };
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   flake.modules.nixos.home-manager = {
     imports = [ inputs.home-manager.nixosModules.home-manager ];
@@ -11,6 +12,8 @@
       useGlobalPkgs = true;
       useUserPackages = true;
       backupFileExtension = "backup";
+
+      users.david.imports = [ self.modules.homeManager.david-core ];
     };
   };
 }
