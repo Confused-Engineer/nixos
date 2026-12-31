@@ -9,12 +9,9 @@
 # in UniFi. The swarm stacks address the share by IP, so the reservation has
 # to move to this VM (or this VM takes the old VM's MAC) at cutover. Disk
 # migration and cutover steps are in README.md "swarm-nfs".
-{ inputs, self, ... }:
+{ self, ... }:
 {
-  flake.nixosConfigurations.swarm-nfs = inputs.nixpkgs.lib.nixosSystem {
-    system = "x86_64-linux";
-    modules = [ self.modules.nixos.swarm-nfs ];
-  };
+  hosts.swarm-nfs = { };
 
   flake.modules.nixos.swarm-nfs =
     { ... }:

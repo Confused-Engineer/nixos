@@ -1,10 +1,7 @@
 # laptop — Dell Latitude 5520 (11th-gen Tiger Lake i5-1135G7), COSMIC.
 { inputs, self, ... }:
 {
-  flake.nixosConfigurations.laptop = inputs.nixpkgs-unstable.lib.nixosSystem {
-    system = "x86_64-linux";
-    modules = [ self.modules.nixos.laptop ];
-  };
+  hosts.laptop.channel = "unstable";
 
   flake.modules.nixos.laptop =
     { pkgs, ... }:
@@ -32,20 +29,9 @@
       ];
 
       custom = {
-        firefox = {
-          privacy = "strict";
-          homepage = "https://hp.a5f.org/";
-        };
-
-        de-cosmic = {
-          strip.enable = true;
-          nvidiaFix.hibernate = false;
-        };
-
         boot = {
-          fancy.enable = true;
-          fancy.secureBoot = true;
-          systemd = false;
+          loader = "limine";
+          secureBoot = true;
         };
       };
 
