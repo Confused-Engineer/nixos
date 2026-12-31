@@ -12,12 +12,9 @@
 # :8080 on the LAN.
 #
 # Unlike every other host it does not import `binary-cache`: it IS the cache.
-{ inputs, self, ... }:
+{ self, ... }:
 {
-  flake.nixosConfigurations.attic = inputs.nixpkgs.lib.nixosSystem {
-    system = "x86_64-linux";
-    modules = [ self.modules.nixos.attic ];
-  };
+  hosts.attic = { };
 
   flake.modules.nixos.attic =
     { config, pkgs, ... }:

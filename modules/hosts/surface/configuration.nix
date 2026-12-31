@@ -14,10 +14,7 @@
 # this one locally, on the Surface itself or another real machine.
 { inputs, self, ... }:
 {
-  flake.nixosConfigurations.surface = inputs.nixpkgs-unstable.lib.nixosSystem {
-    system = "x86_64-linux";
-    modules = [ self.modules.nixos.surface ];
-  };
+  hosts.surface.channel = "unstable";
 
   flake.modules.nixos.surface =
     { pkgs, ... }:
@@ -40,20 +37,8 @@
       ];
 
       custom = {
-        firefox = {
-          privacy = "strict";
-          homepage = "https://hp.a5f.org/";
-        };
-
-        de-cosmic = {
-          strip.enable = true;
-          nvidiaFix.hibernate = false; # no discrete GPU on this device; harmless no-op
-        };
-
         boot = {
-          fancy.enable = true;
-          fancy.secureBoot = false;
-          systemd = false;
+          loader = "limine";
         };
       };
 

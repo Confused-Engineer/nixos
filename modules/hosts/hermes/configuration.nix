@@ -22,20 +22,12 @@
 #   - Signal: `signal-cli link -n hermes` (linked device; state in
 #     ~/.local/share/signal-cli), then `hermes gateway setup` → Signal
 #   - GitHub: `gh auth login` (fine-grained token, this repo only)
-{
-  inputs,
-  self,
-  config,
-  ...
-}:
+{ self, config, ... }:
 let
   inherit (config) sshKeys;
 in
 {
-  flake.nixosConfigurations.hermes = inputs.nixpkgs-unstable.lib.nixosSystem {
-    system = "x86_64-linux";
-    modules = [ self.modules.nixos.hermes ];
-  };
+  hosts.hermes.channel = "unstable";
 
   flake.modules.nixos.hermes =
     { pkgs, ... }:
@@ -57,7 +49,7 @@ in
       ];
 
       # UEFI + systemd-boot — give the VM an OVMF/EFI disk in Proxmox.
-      custom.boot.systemd = true;
+      custom.boot.loader = "systemd-boot";
 
       networking.hostName = "hermes";
       # Plain DHCP (NixOS default networking.useDHCP); no NetworkManager
