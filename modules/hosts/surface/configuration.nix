@@ -26,6 +26,7 @@
         nixpkgs
         binary-cache
         home-manager
+        david-desktop
         inputs.nixos-hardware.nixosModules.microsoft-surface-pro-intel
 
         firefox
