@@ -22,7 +22,7 @@ contributes, and hosts pick the features they want by name.
     ├── base/                 # aspects nearly every host takes:
     │                         #   nixpkgs, binary-cache, home-manager
     ├── users/
-    │   ├── david.nix         # david's home-manager config (part of the home-manager aspect)
+    │   ├── david.nix         # david: account, david-core + david-desktop homes
     │   └── ssh-keys.nix      # authorized SSH keys, single source (`config.sshKeys`)
     ├── apps/                 # firefox, flatpak, lact, steam, bash, mangohud, streamcontroller, hermes-gateway
     ├── hardware/             # controller-xbox, gpu-nvidia, headset-arctis-nova-pro
@@ -76,12 +76,9 @@ contributes, and hosts pick the features they want by name.
   anywhere.
 - **Module order is part of the output.** List options
   (`environment.systemPackages`, `home.packages`, …) merge in module order,
-  which changes derivation hashes. The restructure kept every host's
-  `toplevel` bit-identical to the pre-dendritic layout. That's why host
-  import lists follow a fixed order (base, apps, hardware, os, systemd)
-  and why `users/david.nix` defines `home-manager.users.david` directly
-  instead of publishing a homeManager aspect. Reordering is harmless but
-  will show up as a rebuild.
+  which changes derivation hashes. Host import lists follow a fixed order
+  (base, apps, hardware, os, systemd) so they stay comparable. Reordering
+  is harmless but will show up as a rebuild.
 
 ### Checking a refactor didn't change anything
 
@@ -155,7 +152,7 @@ clone) or rebuilt onto their own flake host entry.
 `modules/hosts/hermes` is a headless Proxmox VM for the Hermes agent
 **CLI**, reached over SSH. No desktop session, display manager or
 remote-desktop server. Unstable, lean home-manager (`hermes`,
-`signal-cli`, nixd/nixfmt; not the full `users/david.nix`).
+`signal-cli`, nixd/nixfmt; david-core, not the workstation `david-desktop`).
 SSH is key-only as `david`; root has no SSH.
 
 **In Proxmox:** same as `server-template` (keep the default display for console access),
