@@ -19,7 +19,7 @@ contributes, and hosts pick the features they want by name.
     ├── flake-parts.nix       # enables flake.modules, declares flake.lib, systems
     ├── packages.nix          # overlay exposing pkgs/<name> as pkgs.<name>
     ├── hosts.nix             # hosts.<name> -> flake.nixosConfigurations.<name>
-    ├── lib/                  # flake.lib helpers (mkNvidiaSuspendFix)
+    ├── lib/                  # flake.lib helpers (mkNvidiaSuspendFix, mkExt4DataMount)
     ├── base/                 # aspects nearly every host takes:
     │                         #   nixpkgs, binary-cache, home-manager
     ├── users/
@@ -86,11 +86,33 @@ contributes, and hosts pick the features they want by name.
 
 ### Checking a refactor didn't change anything
 
+Identical toplevel drvPaths mean identical systems. Don't evaluate every
+host locally on a small VM (the hermes VM runs out of memory); let CI do it:
+
 ```bash
-# Compare a host's derivation against main; identical paths = identical system.
-nix eval --raw .#nixosConfigurations.desktop.config.system.build.toplevel.drvPath
-nix eval --raw 'git+file:///etc/nixos?ref=main#nixosConfigurations.desktop.config.system.build.toplevel.drvPath'
+# Evaluate every host on a branch; the log prints each toplevel drvPath.
+gh workflow run eval-hosts.yml --ref <branch>
+# Pull "host hash" pairs out of a finished run, then `join` two runs' files.
+gh run view <run-id> --log \
+  | grep -oE '/nix/store/[a-z0-9]{32}-nixos-system-[a-z0-9-]+-[0-9]' \
+  | sed -E 's|/nix/store/([a-z0-9]{8})[a-z0-9]*-nixos-system-(.*)-[0-9]$|\2 \1|' \
+  | sed 's/-lxc-proxmox//' | sort > run-<run-id>.txt
 ```
+
+A changed hash only says *something* changed. To see what, evaluate the
+options you care about on both commits and diff them, with memory capped
+so the machine stays usable:
+
+```bash
+git worktree add /tmp/wt-main origin/main
+systemd-run --user --wait --pipe -q -p MemoryMax=3G \
+  nix eval --json /tmp/wt-main#nixosConfigurations.desktop.config \
+  --apply 'c: map (p: p.name) c.home-manager.users.david.home.packages'
+# ...same for the branch, then diff the sorted lists
+```
+
+On a real workstation, `nvd diff /run/current-system result` after a
+`nixos-rebuild build` shows the package-level difference.
 
 ## Building
 

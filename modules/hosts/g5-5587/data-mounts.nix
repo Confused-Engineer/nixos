@@ -1,20 +1,11 @@
-# Shared ext4 data disks for g5-5587. `nofail` so a missing/unplugged
-# disk never blocks boot.
+# g5-5587's extra ext4 data disk (self.lib.mkExt4DataMount, which sets
+# `nofail` so a missing disk never blocks boot).
 {
-  flake.modules.nixos.g5-5587 =
-    let
-      ext4DataMount = uuid: {
-        device = "/dev/disk/by-uuid/${uuid}";
-        fsType = "ext4";
-        options = [
-          "defaults"
-          "users"
-          "nofail"
-          "exec"
-        ];
-      };
-    in
-    {
-      fileSystems."/media/Data" = ext4DataMount "8fdd7324-08d5-4524-a578-2c0a1b0b6772";
-    };
+  self,
+  ...
+}:
+{
+  flake.modules.nixos.g5-5587 = {
+    fileSystems."/media/Data" = self.lib.mkExt4DataMount "8fdd7324-08d5-4524-a578-2c0a1b0b6772";
+  };
 }
