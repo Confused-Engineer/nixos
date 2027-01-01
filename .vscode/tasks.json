@@ -2,54 +2,60 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Create Nix Package",
+            "label": "Build custom package",
             "type": "shell",
-            "command": "nix-build -E 'with import <nixpkgs> { }; callPackage ${input:filename} { } '",
+            "command": "nix build --impure --expr 'let f = builtins.getFlake (toString ./.); pkgs = import f.inputs.nixpkgs-unstable { system = \"x86_64-linux\"; config.allowUnfree = true; overlays = [ f.overlays.default ]; }; in pkgs.${input:package}'",
             "problemMatcher": []
         },
         {
-            "label": "Update Flake nixpkgs",
+            "label": "Update flake inputs",
             "type": "shell",
             "command": "nix flake update",
             "problemMatcher": []
         },
         {
-            "label": "Nixos Rebuild boot",
+            "label": "Format (nix fmt)",
+            "type": "shell",
+            "command": "nix fmt",
+            "problemMatcher": []
+        },
+        {
+            "label": "NixOS rebuild boot (this host)",
             "type": "shell",
             "command": "sudo nixos-rebuild boot --flake .",
             "problemMatcher": []
         },
         {
-            "label": "Nixos Clean",
+            "label": "NixOS clean",
             "type": "shell",
-            "command": "sudo nix-collect-garbage; sudo nix-collect-garbage -d; sudo nixos-rebuild boot --flake .",
+            "command": "sudo nix-collect-garbage -d && sudo nixos-rebuild boot --flake .",
             "problemMatcher": []
         },
-                {
-            "label": "Nixos Target Build",
+        {
+            "label": "NixOS rebuild boot (remote host)",
             "type": "shell",
-            "command": "nixos-rebuild --flake .#${input:flake} --target-host ${input:remoteIp} --use-remote-sudo boot",
+            "command": "nixos-rebuild boot --flake .#${input:host} --target-host ${input:remoteHost} --sudo",
             "problemMatcher": []
-        },
+        }
     ],
     "inputs": [
         {
-            "id": "filename",
-            "description": "File Name:",
-            "default": "default.nix",
-            "type": "promptString"
-        },
-        {
-            "id": "flake",
-            "description": "Name of flake to use:",
+            "id": "package",
+            "description": "Package under pkgs/ (e.g. longshot):",
             "default": "",
             "type": "promptString"
         },
         {
-            "id": "remoteIp",
-            "description": "IP of Remote Host:",
+            "id": "host",
+            "description": "Host (nixosConfigurations name):",
             "default": "",
             "type": "promptString"
         },
+        {
+            "id": "remoteHost",
+            "description": "SSH target (e.g. root@attic.internal):",
+            "default": "",
+            "type": "promptString"
+        }
     ]
 }
