@@ -1,6 +1,6 @@
 # desktop-only home-manager additions for david, on top of the shared
 # modules/users/david.nix.
-{ inputs, self, ... }:
+{ self, ... }:
 {
   # Start the user manager (and so hermes-agent-gateway) at boot, not at login.
   # Already on imperatively; declared so a reinstall keeps it.

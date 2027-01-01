@@ -1,5 +1,5 @@
 # surface — 2019 Surface Pro 7 (10th-gen Ice Lake, Intel UHD Graphics,
-# touchscreen + pen), COSMIC. Mostly mirrors laptop/configuration.nix
+# touchscreen + pen), COSMIC. Shares laptop-common with laptop/configuration.nix
 # (Dell Latitude 5520); hardware-specific bits swapped for the Surface
 # profile and this device's actual sensors/inputs.
 #
@@ -17,7 +17,7 @@
   hosts.surface.channel = "unstable";
 
   flake.modules.nixos.surface =
-    { pkgs, ... }:
+    { ... }:
     {
       imports = with self.modules.nixos; [
         nixpkgs
@@ -29,9 +29,11 @@
         firefox
         steam
         controller-xbox
+        gpu-intel
         boot
         de-cosmic
         gc
+        laptop-common
         settings-common
         settings-baseline
       ];
@@ -42,29 +44,7 @@
         };
       };
 
-      # Tablet-mode convenience: ignore the lid/kickstand instead of
-      # suspending when it's propped up as a standalone screen with the
-      # Type Cover folded back or detached.
-      specialisation.lid-no-sleep = {
-        inheritParentConfig = true;
-        configuration = {
-          services.logind.settings.Login = {
-            HandleLidSwitchDocked = "ignore";
-            HandleLidSwitchExternalPower = "ignore";
-          };
-        };
-      };
-
       networking.hostName = "surface";
-
-      services.mullvad-vpn.enable = true;
-      services.mullvad-vpn.gui.enable = true;
-      programs.kdeconnect.enable = true;
-
-      services.logind.settings.Login.HandleLidSwitch = "hibernate";
-      services.power-profiles-daemon.enable = true;
-      powerManagement.enable = true;
-      powerManagement.powertop.enable = true; # auto-tune USB/PCIe/SATA power at boot
 
       # thermald is already enabled (with a Surface-specific thermal
       # profile) by the microsoft-surface-pro-intel module itself.
@@ -72,22 +52,9 @@
       # defaults it to false (see its README) -- it conflicts with the
       # Surface-specific power/thermal handling.
 
-      networking.networkmanager.wifi.powersave = true;
-
-      # i915.enable_psr/fbc, mem_sleep_default=deep: the surface module
-      # already sets mem_sleep_default=deep (mkDefault) for S0ix Modern
-      # Standby; the PSR/FBC display power params are specific to the
-      # same Intel integrated graphics laptop.nix uses them for, so kept
-      # here too.
-      boot.kernelParams = [
-        "i915.enable_psr=1"
-        "i915.enable_fbc=1"
-      ];
-
-      hardware.graphics.extraPackages = with pkgs; [
-        intel-vaapi-driver
-        intel-media-driver
-      ];
+      # Lid/power handling, the i915 PSR/FBC params, mullvad and kdeconnect
+      # come from laptop-common. mem_sleep_default=deep is already set by the
+      # surface module (mkDefault) for S0ix Modern Standby.
 
       # Touchscreen (IPTS), the accelerometer-driven auto-rotation sensor
       # (hardware.sensor.iio), surface-control, and the Surface's own
@@ -117,11 +84,6 @@
       # firing on the laptop itself instead of a dedicated builder.
       # Rebuilds here are always a manual `nixos-rebuild`.
       custom.auto-upgrade.enable = false;
-
-      networking.firewall = {
-        allowedTCPPorts = [ 8080 ];
-        allowedUDPPorts = [ 8080 ];
-      };
 
       # Matches what was actually used at first install.
       system.stateVersion = "26.05";

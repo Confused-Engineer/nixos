@@ -46,7 +46,7 @@
           # Fine-grained PM powers the dGPU down when idle — wanted on offload
           # laptops, off on the always-on desktop.
           powerManagement.finegrained = cfg.prime.enable;
-          open = cfg.open;
+          inherit (cfg) open;
           nvidiaSettings = true;
           package =
             if cfg.open then

@@ -17,7 +17,7 @@
   hosts.attic = { };
 
   flake.modules.nixos.attic =
-    { config, pkgs, ... }:
+    { pkgs, ... }:
     {
       imports = with self.modules.nixos; [
         nixpkgs

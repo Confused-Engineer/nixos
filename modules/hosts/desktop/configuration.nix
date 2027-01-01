@@ -12,6 +12,15 @@
 
   flake.modules.nixos.desktop =
     { pkgs, ... }:
+    let
+      # The stable channel, for the emulators that are broken or lag behind
+      # on unstable. Only this host needs it, so it's imported here rather
+      # than as a `pkgs.stable` overlay that every unstable host evaluates.
+      stablePkgs = import inputs.nixpkgs {
+        inherit (pkgs.stdenv.hostPlatform) system;
+        config.allowUnfree = true;
+      };
+    in
     {
       imports =
         with self.modules.nixos;
@@ -134,9 +143,9 @@
         longshot
         openrac
 
-        stable.pcsx2
-        stable.rpcs3
-        stable.dolphin-emu
+        stablePkgs.pcsx2
+        stablePkgs.rpcs3
+        stablePkgs.dolphin-emu
       ];
 
       system.stateVersion = "26.05";
