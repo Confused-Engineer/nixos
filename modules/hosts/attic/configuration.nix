@@ -43,7 +43,11 @@
 
         settings = {
           listen = "[::]:8080";
-          database.url = "postgresql:///atticd?host=/run/postgresql";
+          # Name the role explicitly. Without `user=`, sqlx falls back to the
+          # process's own user name, which atticd can't resolve inside its
+          # DynamicUser + PrivateUsers sandbox; it then connects as
+          # "anonymous" and peer auth rejects it, crash-looping atticd.
+          database.url = "postgresql:///atticd?host=/run/postgresql&user=atticd";
 
           jwt = { };
 
