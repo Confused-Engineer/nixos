@@ -1,6 +1,6 @@
 # Docker + GPU containers for desktop. Rarely used, so they live in a
 # boot-menu specialisation instead of the default system (the nvidia CDI
-# generator alone added ~1.3s to boot). Pick "docker" in the limine menu,
+# generator alone added ~1.3s to boot). Pick "docker" in the boot menu,
 # or switch live with:
 #   sudo /run/current-system/specialisation/docker/bin/switch-to-configuration test
 {

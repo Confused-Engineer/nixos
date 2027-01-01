@@ -3,7 +3,7 @@
 # LTS kernel (linuxPackages), in case a CachyOS-specific regression (NVIDIA
 # driver ABI mismatch, a CachyOS patch bug, etc.) makes the default boot
 # unusable. Default boot stays on the CachyOS kernel; pick the
-# "stable-kernel" entry in the limine menu, or switch live with:
+# "stable-kernel" entry in the boot menu, or switch live with:
 #   sudo /run/current-system/specialisation/stable-kernel/bin/switch-to-configuration test
 {
   flake.modules.nixos.desktop =

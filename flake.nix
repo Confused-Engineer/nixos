@@ -14,6 +14,16 @@
     # Nous Research's Hermes agent. Not pinned to our nixpkgs on purpose:
     # upstream's modules use their own locked, tested build.
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    # Secure Boot for systemd-boot (custom.bootloader.secureBoot with
+    # type = "systemd-boot"). Pinned to a release tag, as upstream asks.
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    # EAC Linux v2 (Fortnite): CachyOS's signed EAC kernel + NVIDIA modules
+    # booted through CachyOS's signed systemd-boot, next to Lanzaboote.
+    # No inputs of its own.
+    nixos-eac.url = "github:jaxxen-dev/nixos-eac";
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -34,6 +34,7 @@
           flatpak
           lact
           steam
+          eac
           xbox-controller
           headset-arctis-nova-pro
           gpu-nvidia
@@ -63,8 +64,10 @@
           ];
         };
 
+        # Lanzaboote (signed systemd-boot), not limine: nixos-eac (the `eac`
+        # aspect) only supports booting next to Lanzaboote.
         bootloader = {
-          type = "limine";
+          type = "systemd-boot";
           secureBoot = true;
         };
       };
