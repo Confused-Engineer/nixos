@@ -1,6 +1,6 @@
 # Home-manager as a NixOS module, with david's core home (users/david.nix,
-# homeManager.david-core) on every host that imports it. Workstations add
-# the full desktop home with the `david-desktop` aspect; hosts that want
+# homeManager.david-base) on every host that imports it. Workstations add
+# the full desktop home with the `david-workstation` aspect; hosts that want
 # more for david add it themselves, e.g. modules/hosts/desktop/home.nix:
 #   home-manager.users.david = { ... };
 { inputs, self, ... }:
@@ -13,7 +13,7 @@
       useUserPackages = true;
       backupFileExtension = "backup";
 
-      users.david.imports = [ self.modules.homeManager.david-core ];
+      users.david.imports = [ self.modules.homeManager.david-base ];
     };
   };
 }

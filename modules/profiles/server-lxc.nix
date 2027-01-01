@@ -1,5 +1,5 @@
 # Baseline for a headless, root-only NixOS system running as a native
-# Proxmox LXC (not a VM) -- the LXC counterpart to container-host.nix +
+# Proxmox LXC (not a VM) -- the LXC counterpart to server-vm.nix +
 # proxmox-vm.nix; the shared server settings live in server-base.nix.
 # Pulled in by lightweight, trusted-zone-only hosts that don't need a VM's
 # hardware/hypervisor isolation (e.g. dns1/dns2, see
@@ -18,7 +18,7 @@
 # host here -- the tarball only matters for first boot.
 { self, ... }:
 {
-  flake.modules.nixos.lxc-host =
+  flake.modules.nixos.server-lxc =
     { modulesPath, ... }:
     {
       imports = [

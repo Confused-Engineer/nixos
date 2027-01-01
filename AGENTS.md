@@ -13,5 +13,5 @@ Facts about hosts, IPs and history live in the homelab wiki (`~/src/homelab-wiki
 - If attic.a5f.org returns repeated HTTP 522s and then "Nix daemon disconnected", retry with `--option substituters "https://cache.nixos.org"`.
 
 ## Structure
-- Dendritic layout: every `.nix` file under `modules/` is a flake-parts module, auto-loaded. Hosts live in `modules/hosts/<host>/configuration.nix`; global nixpkgs config is in `modules/base/nixpkgs.nix`. See README.md.
+- Dendritic layout: every `.nix` file under `modules/` is a flake-parts module, auto-loaded. Hosts live in `modules/hosts/<host>/configuration.nix`; global nixpkgs config is in `modules/nix/nixpkgs.nix`. See README.md.
 - Prefer uniform changes across all hosts over per-host one-off overrides.

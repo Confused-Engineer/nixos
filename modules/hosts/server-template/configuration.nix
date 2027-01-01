@@ -1,6 +1,6 @@
 # Proxmox VM template — stable NixOS, disko-partitioned, no home-manager.
-# The proxmox-vm and container-host aspects carry all the shared disk/OS
-# boilerplate (modules/virtualization/). The only container is the
+# The proxmox-vm and server-vm aspects carry all the shared disk/OS
+# boilerplate (modules/profiles/, modules/proxmox/). The only container is the
 # read-only socket proxy for homepage (docker-socket-proxy), which every
 # clone inherits.
 #
@@ -15,10 +15,10 @@
   flake.modules.nixos.server-template = {
     imports = with self.modules.nixos; [
       nixpkgs
-      binary-cache
+      attic-cache
 
       proxmox-vm
-      container-host
+      server-vm
       docker-socket-proxy
     ];
 

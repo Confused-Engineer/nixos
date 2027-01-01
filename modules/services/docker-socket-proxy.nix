@@ -2,7 +2,7 @@
 # Docker widget. POST=0 keeps it read-only; CONTAINERS/SERVICES/TASKS gate
 # which endpoints are exposed. https://github.com/Tecnativa/docker-socket-proxy
 #
-# Works on either container-host engine: with podman, container-host's
+# Works on either server-vm engine: with podman, server-vm's
 # dockerSocket.enable puts the podman socket at /var/run/docker.sock.
 {
   flake.modules.nixos.docker-socket-proxy = {

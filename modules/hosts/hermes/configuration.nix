@@ -9,11 +9,11 @@
 # Disk layout comes from proxmox-vm (disko, /dev/sda). Install like
 # server-template (see README.md "hermes"), substituting `#hermes`.
 #
-# Takes the shared `home-manager` aspect (david-core: the `hermes` CLI) but
-# not `david-desktop` (discord, gimp, … from users/david.nix). This VM gets
+# Takes the shared `home-manager` aspect (david-base: the `hermes` CLI) but
+# not `david-workstation` (discord, gimp, … from users/david.nix). This VM gets
 # a lean home with just Hermes, signal-cli and dev tools.
 #
-# Not settings-common either: it brings PipeWire/xkb, which a headless VM
+# Not workstation-base either: it brings PipeWire/xkb, which a headless VM
 # doesn't use; it imports the `locale` aspect directly instead.
 #
 # Not in the repo (set once on the VM after install):
@@ -34,22 +34,22 @@ in
     {
       imports = with self.modules.nixos; [
         nixpkgs
-        binary-cache
-        home-manager # david-core only, not the workstation david-desktop
+        attic-cache
+        home-manager # david-base only, not david-workstation
         david
 
         proxmox-vm
-        boot
-        gc
+        bootloader
+        nix-gc
         locale
         # Same weekly schedule as the workstations (the aspect's defaults).
         auto-upgrade
         # Gentle local builds: a heavy build on this VM starves the gateway.
-        nix-throttle
+        nix-gentle-builds
       ];
 
       # UEFI + systemd-boot — give the VM an OVMF/EFI disk in Proxmox.
-      custom.boot.loader = "systemd-boot";
+      custom.bootloader.type = "systemd-boot";
 
       networking.hostName = "hermes";
       # Plain DHCP (NixOS default networking.useDHCP); no NetworkManager
@@ -93,7 +93,7 @@ in
       environment.systemPackages = [ pkgs.git ];
 
       # ---------------------------------------------------------------------
-      # Lean home for david on top of david-core (see header).
+      # Lean home for david on top of david-base (see header).
       # ---------------------------------------------------------------------
       home-manager.users.david =
         {
@@ -126,7 +126,7 @@ in
             '';
         in
         {
-          # The `hermes` CLI comes from david-core (home-manager aspect);
+          # The `hermes` CLI comes from david-base (home-manager aspect);
           # no Hermes Desktop here, there's nothing to display it on.
 
           # Anthropic via a pay-per-token API key (added on the VM with

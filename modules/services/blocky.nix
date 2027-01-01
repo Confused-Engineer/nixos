@@ -1,5 +1,5 @@
 # Native services.blocky, running as its own systemd unit instead of a
-# podman/OCI container -- see modules/virtualization/lxc-host.nix and
+# podman/OCI container -- see modules/profiles/server-lxc.nix and
 # modules/hosts/dns/configuration.nix for why dns1/dns2 moved off the
 # old VM+podman pair onto native Proxmox LXCs. Reasonable for Blocky
 # specifically since it only ever sees trusted-zone traffic (Unifi/DMZ/

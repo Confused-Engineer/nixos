@@ -18,11 +18,11 @@
     {
       imports = with self.modules.nixos; [
         nixpkgs
-        binary-cache
+        attic-cache
 
         proxmox-vm
-        container-host # shared server baseline; no containers run here
-        data-disk
+        server-vm # shared server baseline; no containers run here
+        vm-data-disk
       ];
 
       networking.hostName = "swarm-nfs";
@@ -86,13 +86,13 @@
           allowedUDPPorts = ports;
         };
 
-      # The share's own disk (data-disk.nix), smaller than the old 64GB disk
+      # The share's own disk (vm-data-disk.nix), smaller than the old 64GB disk
       # (which held ~6GB); it grows in place when enlarged in Proxmox. Keep
       # the OLD data disk detached until install is done: disko formats sda
       # and sdb. nfs-server requires the mount, so a missing disk takes the
       # share down instead of exporting an empty directory on the root disk
       # that the swarm would then fill with fresh configs.
-      custom.data-disk = {
+      custom.vm-data-disk = {
         mountpoint = "/mnt/configs";
         requiredBy = [ "nfs-server" ];
       };

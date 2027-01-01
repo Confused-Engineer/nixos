@@ -10,13 +10,13 @@
 # the system profile directly instead of leaning on either loader, so
 # behavior is identical regardless of which one a host uses.
 {
-  flake.modules.nixos.gc =
+  flake.modules.nixos.nix-gc =
     { lib, config, ... }:
     let
-      cfg = config.custom.gc;
+      cfg = config.custom.nix-gc;
     in
     {
-      options.custom.gc = {
+      options.custom.nix-gc = {
         generations = lib.mkOption {
           type = lib.types.ints.positive;
           default = 3;

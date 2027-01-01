@@ -1,15 +1,32 @@
-# Workstation baseline: the `david` user (users/david.nix) and his groups, weekly auto-upgrade (the
-# auto-upgrade aspect's defaults), networking, printing, firmware updates,
-# fonts.
+# What every workstation (desktop, laptop, g5-5587, surface) shares: the
+# `david` account (users/david.nix) and his groups, weekly auto-upgrade (the
+# auto-upgrade aspect's defaults), locale and keyboard, PipeWire audio,
+# NetworkManager, printing, firmware updates and fonts.
 { self, ... }:
 {
-  flake.modules.nixos.settings-baseline =
+  flake.modules.nixos.workstation-base =
     { pkgs, ... }:
     {
       imports = with self.modules.nixos; [
+        locale
         auto-upgrade
         david
       ];
+
+      services.xserver.xkb = {
+        layout = "us";
+        variant = "";
+      };
+
+      # Audio: PipeWire replacing PulseAudio, with rtkit for realtime scheduling.
+      services.pulseaudio.enable = false;
+      security.rtkit.enable = true;
+      services.pipewire = {
+        enable = true;
+        alsa.enable = true;
+        alsa.support32Bit = true;
+        pulse.enable = true;
+      };
 
       networking.networkmanager.enable = true;
 

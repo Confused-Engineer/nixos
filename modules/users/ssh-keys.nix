@@ -1,6 +1,6 @@
 # Authorized SSH keys, kept in one place so rotating a key is a one-file edit.
 # Read from any module as `config.sshKeys.<person>` (top-level flake-parts
-# config, not a NixOS option — see container-host.nix and the hermes host).
+# config, not a NixOS option — see server-vm.nix and the hermes host).
 #
 # These keys are NOT secret (public keys), but centralizing them avoids the
 # duplication of pasting the same key into every per-machine config.

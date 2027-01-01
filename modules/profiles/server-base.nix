@@ -1,5 +1,5 @@
 # Baseline every headless, root-only server shares, whether it runs as a
-# Proxmox VM (container-host) or an LXC (lxc-host): nix settings, monthly
+# Proxmox VM (server-vm) or an LXC (server-lxc): nix settings, monthly
 # unattended upgrades, bounded journal and store, no docs, root-only SSH.
 # The VM/LXC aspects add only what's specific to how they run.
 { self, config, ... }:
@@ -12,9 +12,9 @@ in
     {
       imports = with self.modules.nixos; [
         auto-upgrade
-        gc
+        nix-gc
         locale
-        nix-throttle
+        nix-gentle-builds
       ];
 
       # Monthly, unattended, reboot if the new generation needs it: nobody's
@@ -29,7 +29,7 @@ in
 
       # Keep only the current generation + 1 previous: these boxes are backed
       # up, so anything further back is "restore from backup" territory.
-      custom.gc.generations = 2;
+      custom.nix-gc.generations = 2;
 
       nix.settings = {
         trusted-users = [ "root" ];

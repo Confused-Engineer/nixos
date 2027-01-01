@@ -1,8 +1,8 @@
 # Proxmox VM clones of server-template, running as Docker Swarm nodes —
-# replacing the Ubuntu Swarm-1/2/3 VMs. The proxmox-vm and container-host
+# replacing the Ubuntu Swarm-1/2/3 VMs. The proxmox-vm and server-vm
 # aspects carry the shared disk/OS boilerplate; the swarm-node aspect
 # carries Docker, the NFS client, and the keepalived VIP
-# (modules/virtualization/swarm-node.nix). nixswarm-1/2/3 differ only in
+# (modules/services/swarm-node.nix). nixswarm-1/2/3 differ only in
 # hostname, VIP priority and upgrade day, so all three are generated here.
 { lib, self, ... }:
 let
@@ -29,10 +29,10 @@ in
   flake.modules.nixos = lib.mapAttrs (name: node: {
     imports = with self.modules.nixos; [
       nixpkgs
-      binary-cache
+      attic-cache
 
       proxmox-vm
-      container-host
+      server-vm
       swarm-node
     ];
 

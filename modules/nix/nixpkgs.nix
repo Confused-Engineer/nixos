@@ -1,5 +1,5 @@
 # nixpkgs/nix settings every host imports: flakes, unfree, and the
-# custom-package overlay (modules/packages.nix).
+# custom-package overlay (modules/pkgs-overlay.nix).
 { self, ... }:
 {
   flake.modules.nixos.nixpkgs = {

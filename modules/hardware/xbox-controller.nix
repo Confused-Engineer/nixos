@@ -1,6 +1,6 @@
 # Xbox controller support: xpadneo + bluetooth tweaks for pairing.
 {
-  flake.modules.nixos.controller-xbox = {
+  flake.modules.nixos.xbox-controller = {
     hardware.bluetooth = {
       enable = true;
       powerOnBoot = true;

@@ -3,7 +3,7 @@
 # each adding to `flake.modules.nixos.desktop`:
 #   hardware.nix     generated hardware config
 #   data-mounts.nix  extra data disks + TrueNAS share
-#   docker.nix       `docker` boot-menu specialisation
+#   docker-specialisation.nix  `docker` boot-menu specialisation
 #   stable-kernel.nix `stable-kernel` boot-menu specialisation (mainline LTS kernel)
 #   home.nix         desktop-only home-manager additions for david
 { inputs, self, ... }:
@@ -26,22 +26,21 @@
         with self.modules.nixos;
         [
           nixpkgs
-          binary-cache
+          attic-cache
           home-manager
-          david-desktop
+          david-workstation
 
           firefox
           flatpak
           lact
           steam
-          controller-xbox
+          xbox-controller
           headset-arctis-nova-pro
           gpu-nvidia
-          boot
-          de-cosmic
-          gc
-          settings-common
-          settings-baseline
+          bootloader
+          cosmic-desktop
+          nix-gc
+          workstation-base
           yubikey
           system-api
         ]
@@ -64,8 +63,8 @@
           ];
         };
 
-        boot = {
-          loader = "limine";
+        bootloader = {
+          type = "limine";
           secureBoot = true;
         };
       };

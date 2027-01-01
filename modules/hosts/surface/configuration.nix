@@ -1,5 +1,5 @@
 # surface — 2019 Surface Pro 7 (10th-gen Ice Lake, Intel UHD Graphics,
-# touchscreen + pen), COSMIC. Shares laptop-common with laptop/configuration.nix
+# touchscreen + pen), COSMIC. Shares laptop-base with laptop/configuration.nix
 # (Dell Latitude 5520); hardware-specific bits swapped for the Surface
 # profile and this device's actual sensors/inputs.
 #
@@ -21,26 +21,25 @@
     {
       imports = with self.modules.nixos; [
         nixpkgs
-        binary-cache
+        attic-cache
         home-manager
-        david-desktop
+        david-workstation
         inputs.nixos-hardware.nixosModules.microsoft-surface-pro-intel
 
         firefox
         steam
-        controller-xbox
+        xbox-controller
         gpu-intel
-        boot
-        de-cosmic
-        gc
-        laptop-common
-        settings-common
-        settings-baseline
+        bootloader
+        cosmic-desktop
+        nix-gc
+        laptop-base
+        workstation-base
       ];
 
       custom = {
-        boot = {
-          loader = "limine";
+        bootloader = {
+          type = "limine";
         };
       };
 
@@ -53,7 +52,7 @@
       # Surface-specific power/thermal handling.
 
       # Lid/power handling, the i915 PSR/FBC params, mullvad and kdeconnect
-      # come from laptop-common. mem_sleep_default=deep is already set by the
+      # come from laptop-base. mem_sleep_default=deep is already set by the
       # surface module (mkDefault) for S0ix Modern Standby.
 
       # Touchscreen (IPTS), the accelerometer-driven auto-rotation sensor

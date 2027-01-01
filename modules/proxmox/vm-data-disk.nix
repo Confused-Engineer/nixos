@@ -15,7 +15,7 @@
 #     `requiredBy` get `RequiresMountsFor`, so they stay down instead of
 #     silently writing to the root disk when the mount is missing.
 {
-  flake.modules.nixos.data-disk =
+  flake.modules.nixos.vm-data-disk =
     {
       lib,
       config,
@@ -24,11 +24,11 @@
       ...
     }:
     let
-      cfg = config.custom.data-disk;
+      cfg = config.custom.vm-data-disk;
       mountUnit = "${utils.escapeSystemdPath cfg.mountpoint}.mount";
     in
     {
-      options.custom.data-disk = {
+      options.custom.vm-data-disk = {
         mountpoint = lib.mkOption {
           type = lib.types.str;
           example = "/mnt/data";

@@ -23,11 +23,11 @@
     {
       imports = with self.modules.nixos; [
         nixpkgs
-        binary-cache
+        attic-cache
 
         proxmox-vm
-        container-host
-        data-disk
+        server-vm
+        vm-data-disk
         docker-socket-proxy
       ];
 
@@ -35,7 +35,7 @@
       # it through /var/run/docker.sock and its update path (watchtower)
       # expects Docker semantics. Podman's Docker-compatible socket isn't a
       # supported AIO target.
-      custom.container-host.engine = "docker";
+      custom.server-vm.containerEngine = "docker";
 
       # Own upgrade day (04:00 sharp, no random delay) instead of the shared
       # 1st-of-month 04:00-09:00 window: the build + reboot lands well clear of
@@ -61,14 +61,14 @@
         ];
       };
 
-      # Nextcloud's datadir on its own disk (data-disk.nix). It replaces the
+      # Nextcloud's datadir on its own disk (vm-data-disk.nix). It replaces the
       # old fstab line
       #   /dev/disk/by-uuid/9454f00e-... /mnt/ncdata ext4 defaults,exec,users
       # NEXTCLOUD_DATADIR in containers.nix points at this path and must never
       # change after AIO's first install. Every AIO container (and the datadir
       # bind mount) lives under Docker, so no Docker without the data disk:
       # AIO stays down instead of creating a fresh datadir on the root disk.
-      custom.data-disk = {
+      custom.vm-data-disk = {
         mountpoint = "/mnt/ncdata";
         requiredBy = [ "docker" ];
       };

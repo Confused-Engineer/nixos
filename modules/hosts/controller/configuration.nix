@@ -1,6 +1,6 @@
 # Proxmox VM clone of server-template, running as a container host.
-# The proxmox-vm and container-host aspects carry all the shared disk/OS
-# boilerplate (modules/virtualization/). This host adds only its
+# The proxmox-vm and server-vm aspects carry all the shared disk/OS
+# boilerplate (modules/profiles/, modules/proxmox/). This host adds only its
 # containers (containers.nix, which also contributes to this host module).
 { self, ... }:
 {
@@ -9,10 +9,10 @@
   flake.modules.nixos.controller = {
     imports = with self.modules.nixos; [
       nixpkgs
-      binary-cache
+      attic-cache
 
       proxmox-vm
-      container-host
+      server-vm
     ];
 
     networking.hostName = "controller";

@@ -2,7 +2,7 @@
 # confirmed working against real Unifi/Steam-prefill/internal DNS
 # forwarding on real hardware, Dec 2026. Replaces the old dns1/dns2
 # (Proxmox VM + podman container, see git history for
-# modules/virtualization/blocky.nix's prior content) now that it's
+# modules/services/blocky.nix's prior content) now that it's
 # proven out -- Blocky here is trusted-zone-only DNS forwarding, so it
 # doesn't need a VM's hardware isolation the way the original design
 # assumed. dns1 and dns2 run the identical config as a redundant pair,
@@ -22,9 +22,9 @@ in
   flake.modules.nixos = lib.mapAttrs (name: day: {
     imports = with self.modules.nixos; [
       nixpkgs
-      binary-cache
+      attic-cache
 
-      lxc-host
+      server-lxc
       blocky
     ];
 

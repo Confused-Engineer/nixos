@@ -1,6 +1,6 @@
 # Proxmox VM, cloned from server-template, running atticd — this repo's own
-# binary cache. The proxmox-vm and container-host aspects
-# (modules/virtualization/) carry the shared disk/OS boilerplate the same
+# binary cache. The proxmox-vm and server-vm aspects
+# (modules/profiles/, modules/proxmox/) carry the shared disk/OS boilerplate the same
 # way controller and dns1 use them, even though this host runs no podman
 # containers — the baseline (root-only SSH, disko root disk, auto-upgrade,
 # growPartition, journald limits, etc.) still applies. This file only has
@@ -11,7 +11,7 @@
 # by Traefik outside this repo — this host only ever speaks plain HTTP on
 # :8080 on the LAN.
 #
-# Unlike every other host it does not import `binary-cache`: it IS the cache.
+# Unlike every other host it does not import `attic-cache`: it IS the cache.
 { self, ... }:
 {
   hosts.attic = { };
@@ -22,16 +22,16 @@
       imports = with self.modules.nixos; [
         nixpkgs
         proxmox-vm
-        container-host
-        data-disk
+        server-vm
+        vm-data-disk
       ];
 
       networking.hostName = "attic";
       networking.firewall.allowedTCPPorts = [ 8080 ];
 
-      # atticd's NAR/chunk store lives on its own disk (data-disk.nix);
+      # atticd's NAR/chunk store lives on its own disk (vm-data-disk.nix);
       # atticd won't start without it mounted. Postgres stays on the root disk.
-      custom.data-disk = {
+      custom.vm-data-disk = {
         mountpoint = "/mnt/attic";
         requiredBy = [ "atticd" ];
       };
@@ -47,7 +47,7 @@
 
           jwt = { };
 
-          # The data disk (custom.data-disk above).
+          # The data disk (custom.vm-data-disk above).
           storage = {
             type = "local";
             path = "/mnt/attic";

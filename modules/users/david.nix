@@ -1,13 +1,13 @@
 # david: the NixOS account, and his home-manager config in two layers.
 #
-#   nixos.david             the account itself (settings-baseline and hermes
+#   nixos.david             the account itself (workstation-base and hermes
 #                           import it and add their own groups/keys)
-#   homeManager.david-core  what every home-manager host gets (the `hermes`
+#   homeManager.david-base  what every home-manager host gets (the `hermes`
 #                           CLI); wired in by the home-manager aspect
-#   homeManager.david-desktop / nixos.david-desktop
+#   homeManager.david-workstation / nixos.david-workstation
 #                           the workstation home on top: managed bash,
 #                           MangoHud, Hermes Desktop and the desktop apps.
-#                           Workstations import nixos.david-desktop.
+#                           Workstations import nixos.david-workstation.
 #
 # Host-specific additions live with the host, e.g.
 # modules/hosts/desktop/home.nix.
@@ -24,7 +24,7 @@
     };
   };
 
-  flake.modules.homeManager.david-core =
+  flake.modules.homeManager.david-base =
     { lib, ... }:
     {
       imports = [ inputs.hermes-agent.homeManagerModules.default ];
@@ -40,7 +40,7 @@
       home.stateVersion = lib.mkDefault "25.11";
     };
 
-  flake.modules.homeManager.david-desktop =
+  flake.modules.homeManager.david-workstation =
     { pkgs, ... }:
     {
       imports = with self.modules.homeManager; [
@@ -54,7 +54,7 @@
         startHyprland = false;
       };
 
-      # Hermes Desktop app (launcher entry) next to the CLI from david-core.
+      # Hermes Desktop app (launcher entry) next to the CLI from david-base.
       programs.hermes-agent.desktop.enable = true;
 
       home.packages = with pkgs; [
@@ -81,7 +81,7 @@
       ];
     };
 
-  flake.modules.nixos.david-desktop = {
-    home-manager.users.david.imports = [ self.modules.homeManager.david-desktop ];
+  flake.modules.nixos.david-workstation = {
+    home-manager.users.david.imports = [ self.modules.homeManager.david-workstation ];
   };
 }

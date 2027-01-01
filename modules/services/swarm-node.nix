@@ -1,5 +1,5 @@
 # Docker Swarm node: nixswarm-1/2/3 all import this, replacing the Ubuntu
-# Swarm-1/2/3 VMs. Three things on top of container-host:
+# Swarm-1/2/3 VMs. Three things on top of server-vm:
 #   - the real Docker daemon instead of podman (Swarm is Docker-only)
 #   - the NFS client only: stacks (deployed by doco-cd) mount their data from
 #     swarm-nfs as Docker NFS volumes, so a task finds it on whichever node it
@@ -54,10 +54,10 @@ in
       };
 
       config = {
-        custom.container-host.engine = "docker";
+        custom.server-vm.containerEngine = "docker";
 
         # Let the Hermes agent on the desktop SSH in (root-only hosts, see
-        # container-host). Merges with the david keys container-host sets.
+        # server-vm). Merges with the david keys server-vm sets.
         users.users.root.openssh.authorizedKeys.keys = sshKeys.hermes;
 
         # Swarm control plane + overlay networking between nodes:
