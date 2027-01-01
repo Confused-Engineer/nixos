@@ -57,6 +57,28 @@
       # Hermes Desktop app (launcher entry) next to the CLI from david-core.
       programs.hermes-agent.desktop.enable = true;
 
+      home.packages = with pkgs; [
+        ungoogled-chromium
+        baobab
+        discord
+        gimp
+        onlyoffice-desktopeditors
+        # moonlight-qt # temp disable until ffmpeg fix
+        nixfmt
+        nixfmt-tree
+        obsidian
+        pavucontrol
+        prismlauncher
+        vlc
+        vscode
+        nixd
+        zsh
+        zsh-completions
+        qFlipper
+        apps2samsung
+        feishin
+        tigervnc
+      ];
     };
 
   flake.modules.nixos.david-desktop = {
