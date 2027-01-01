@@ -5,7 +5,7 @@
 # things that have to build locally. mkDefault throughout, so one host can
 # loosen it if it ever needs to.
 {
-  flake.modules.nixos.nix-throttle =
+  flake.modules.nixos.nix-gentle-builds =
     { lib, ... }:
     {
       nix.settings = {

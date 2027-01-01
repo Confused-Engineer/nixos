@@ -10,20 +10,19 @@
     {
       imports = with self.modules.nixos; [
         nixpkgs
-        binary-cache
+        attic-cache
         home-manager
-        david-desktop
+        david-workstation
 
         firefox
         steam
-        controller-xbox
+        xbox-controller
         gpu-intel
         gpu-nvidia
-        boot
-        de-cosmic
-        gc
-        settings-common
-        settings-baseline
+        bootloader
+        cosmic-desktop
+        nix-gc
+        workstation-base
       ];
 
       custom = {
@@ -39,8 +38,8 @@
           };
         };
 
-        boot = {
-          loader = "systemd-boot";
+        bootloader = {
+          type = "systemd-boot";
         };
       };
 

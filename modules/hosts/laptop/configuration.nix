@@ -8,9 +8,9 @@
     {
       imports = with self.modules.nixos; [
         nixpkgs
-        binary-cache
+        attic-cache
         home-manager
-        david-desktop
+        david-workstation
         inputs.nixos-hardware.nixosModules.dell-latitude-5520
 
         firefox
@@ -20,19 +20,18 @@
         #     desiredFlatpaks = [ "com.github.tchx84.Flatseal" "com.bambulab.BambuStudio" ];
         #   };
         steam
-        controller-xbox
+        xbox-controller
         gpu-intel
-        boot
-        de-cosmic
-        gc
-        laptop-common
-        settings-common
-        settings-baseline
+        bootloader
+        cosmic-desktop
+        nix-gc
+        laptop-base
+        workstation-base
       ];
 
       custom = {
-        boot = {
-          loader = "limine";
+        bootloader = {
+          type = "limine";
           secureBoot = true;
         };
       };
@@ -47,7 +46,7 @@
       # Battery/power optimizations for 11th-gen Tiger Lake (i5-1135G7)
       services.thermald.enable = true; # Intel thermal management daemon
 
-      # laptop-common carries the i915 power-saving params.
+      # laptop-base carries the i915 power-saving params.
       boot.kernelParams = [
         "mem_sleep_default=deep" # Prefer S3 deep sleep over s2idle for suspend
       ];

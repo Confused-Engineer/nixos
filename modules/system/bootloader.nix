@@ -1,8 +1,8 @@
-# Boot loader: `custom.boot.loader` picks limine (with plymouth, the
+# Boot loader: `custom.bootloader.type` picks limine (with plymouth, the
 # "fancy" boot) or plain systemd-boot. No default, so every host that
 # imports this states its loader.
 {
-  flake.modules.nixos.boot =
+  flake.modules.nixos.bootloader =
     {
       lib,
       pkgs,
@@ -10,11 +10,11 @@
       ...
     }:
     let
-      cfg = config.custom.boot;
+      cfg = config.custom.bootloader;
     in
     {
-      options.custom.boot = {
-        loader = lib.mkOption {
+      options.custom.bootloader = {
+        type = lib.mkOption {
           type = lib.types.enum [
             "limine"
             "systemd-boot"
@@ -29,8 +29,8 @@
         {
           assertions = [
             {
-              assertion = cfg.secureBoot -> cfg.loader == "limine";
-              message = "custom.boot.secureBoot is only supported with loader = \"limine\".";
+              assertion = cfg.secureBoot -> cfg.type == "limine";
+              message = "custom.bootloader.secureBoot is only supported with type = \"limine\".";
             }
           ];
 
@@ -38,12 +38,12 @@
           boot.loader.efi.canTouchEfiVariables = true;
         }
 
-        (lib.mkIf (cfg.loader == "systemd-boot") {
+        (lib.mkIf (cfg.type == "systemd-boot") {
           boot.loader.systemd-boot.enable = true;
         })
 
         # limine + plymouth + kernel-quiet tweaks.
-        (lib.mkIf (cfg.loader == "limine") {
+        (lib.mkIf (cfg.type == "limine") {
           boot = {
             loader.limine = {
               enable = true;

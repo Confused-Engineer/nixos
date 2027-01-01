@@ -1,7 +1,7 @@
 # COSMIC desktop. Importing the aspect turns it on, like every other aspect.
 { self, ... }:
 {
-  flake.modules.nixos.de-cosmic =
+  flake.modules.nixos.cosmic-desktop =
     {
       lib,
       pkgs,
@@ -9,10 +9,10 @@
       ...
     }:
     let
-      cfg = config.custom.de-cosmic;
+      cfg = config.custom.cosmic-desktop;
     in
     {
-      options.custom.de-cosmic = {
+      options.custom.cosmic-desktop = {
         strip.enable = lib.mkEnableOption "remove the cosmic-store and other defaults" // {
           default = true;
         };

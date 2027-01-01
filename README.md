@@ -17,21 +17,23 @@ contributes, and hosts pick the features they want by name.
 ├── pkgs/<name>/package.nix   # custom packages (plain derivations, auto-discovered)
 └── modules/                  # every file here is a flake-parts module
     ├── flake-parts.nix       # enables flake.modules, declares flake.lib, systems
-    ├── packages.nix          # overlay exposing pkgs/<name> as pkgs.<name>
+    ├── pkgs-overlay.nix      # overlay exposing pkgs/<name> as pkgs.<name>
     ├── hosts.nix             # hosts.<name> -> flake.nixosConfigurations.<name>
     ├── lib/                  # flake.lib helpers (mkNvidiaSuspendFix, mkExt4DataMount)
-    ├── base/                 # aspects nearly every host takes:
-    │                         #   nixpkgs, binary-cache, home-manager
+    ├── profiles/             # what a kind of machine shares, one per role:
+    │                         #   workstation-base, laptop-base,
+    │                         #   server-base (all servers), server-vm (Proxmox VMs), server-lxc (LXCs)
+    ├── nix/                  # nix and nixpkgs themselves: nixpkgs, attic-cache,
+    │                         #   nix-gc, nix-gentle-builds, auto-upgrade
+    ├── system/               # OS-level features: bootloader, locale, yubikey, cosmic-desktop
+    ├── proxmox/              # proxmox-vm (VM disk layout + guest hardware), vm-data-disk
+    ├── services/             # blocky, docker-socket-proxy, swarm-node, system-api
     ├── users/
-    │   ├── david.nix         # david: account, david-core + david-desktop homes
+    │   ├── david.nix         # david: account, david-base + david-workstation homes
+    │   ├── home-manager.nix  # home-manager integration (gives david-base)
     │   └── ssh-keys.nix      # authorized SSH keys, single source (`config.sshKeys`)
     ├── apps/                 # firefox, flatpak, lact, steam, bash, mangohud, streamcontroller, hermes-gateway
-    ├── hardware/             # controller-xbox, gpu-intel, gpu-nvidia, headset-arctis-nova-pro
-    ├── os/                   # boot, gc, auto-upgrade, locale, nix-throttle, settings-common,
-    │                         #   settings-baseline, laptop-common, yubikey, de-cosmic
-    ├── systemd/              # system-api
-    ├── virtualization/       # server-base, proxmox-vm (+ disko), container-host, lxc-host,
-    │                         #   data-disk, docker-socket-proxy, blocky, swarm-node
+    ├── hardware/             # xbox-controller, gpu-intel, gpu-nvidia, headset-arctis-nova-pro
     └── hosts/<host>/         # one directory per machine (see below)
         ├── desktop/  laptop/  g5-5587/  surface/
         ├── attic/            # atticd binary cache
@@ -54,11 +56,11 @@ contributes, and hosts pick the features they want by name.
 - **Importing an aspect turns it on.** No `enable` flags. A host lists
   what it wants:
   ```nix
-  imports = with self.modules.nixos; [ nixpkgs binary-cache steam gpu-nvidia ... ];
+  imports = with self.modules.nixos; [ nixpkgs attic-cache steam gpu-nvidia ... ];
   ```
 - **Options are named after the aspect.** Anything an aspect lets a host
   tune lives under `custom.<aspect>.*`, e.g. `custom.firefox.privacy`,
-  `custom.gpu-nvidia.open`, `custom.container-host.engine`,
+  `custom.gpu-nvidia.open`, `custom.server-vm.containerEngine`,
   `custom.steam.shaderThreads`.
 - **A host is a directory.** `modules/hosts/<host>/configuration.nix`
   declares `hosts.<host>` (`hosts.<host>.channel = "unstable";`, or `{ }`
@@ -67,7 +69,7 @@ contributes, and hosts pick the features they want by name.
   `flake.nixosConfigurations.<host>`. Groups of identical hosts
   (`nixswarm/`, `dns/`) generate their members from one file.
   Every other file in that directory (`hardware.nix`, `data-mounts.nix`,
-  `docker.nix`, `containers.nix`, `home.nix`, …) adds to the same
+  `docker-specialisation.nix`, `containers.nix`, `home.nix`, …) adds to the same
   `flake.modules.nixos.<host>`, and the module system merges them.
 - **Shared values without relative imports.** Inside a module, other
   aspects are `self.modules.<class>.<name>`, helpers are
@@ -178,7 +180,7 @@ clone) or rebuilt onto their own flake host entry.
 `modules/hosts/hermes` is a headless Proxmox VM for the Hermes agent
 **CLI**, reached over SSH. No desktop session, display manager or
 remote-desktop server. Unstable, lean home-manager (`hermes`,
-`signal-cli`, nixd/nixfmt; david-core, not the workstation `david-desktop`).
+`signal-cli`, nixd/nixfmt; david-base, not the workstation `david-workstation`).
 SSH is key-only as `david`; root has no SSH.
 
 **In Proxmox:** same as `server-template` (keep the default display for console access),
@@ -283,7 +285,7 @@ check `exportfs -v`, then start the swarm nodes.
 ## Adding a new custom package
 
 1. Drop `pkgs/<name>/package.nix` with a `callPackage`-able derivation.
-2. That's it. `modules/packages.nix` picks up every `pkgs/<name>/package.nix`
+2. That's it. `modules/pkgs-overlay.nix` picks up every `pkgs/<name>/package.nix`
    automatically, so reference it as `pkgs.<name>` from any module.
 
 ## Adding a new aspect (feature)
@@ -322,7 +324,7 @@ check `exportfs -v`, then start the swarm nodes.
 ## YubiKey U2F (login/sudo) on `desktop`
 
 The `yubikey` aspect (imported by `desktop`, see
-`modules/os/yubikey.nix`) lets a registered YubiKey satisfy
+`modules/system/yubikey.nix`) lets a registered YubiKey satisfy
 `login`, `sudo`, the COSMIC greeter/lock screen, and polkit prompts
 (`pkexec`, GUI "authenticate" dialogs) by touching the key instead of
 typing a password.

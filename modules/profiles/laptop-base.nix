@@ -2,7 +2,7 @@
 # power handling, Intel display power saving, and the same remote-access
 # apps. Hardware specifics (thermald, sleep mode, kernel) stay on the host.
 {
-  flake.modules.nixos.laptop-common = {
+  flake.modules.nixos.laptop-base = {
     # Boot-menu entry that ignores the lid/kickstand when docked or on AC,
     # e.g. clamshell with an external screen, or the Surface propped up as
     # a standalone screen with the Type Cover folded back.
