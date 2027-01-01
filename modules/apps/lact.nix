@@ -1,16 +1,8 @@
-# LACT GPU control daemon.
+# LACT GPU control daemon, via the upstream NixOS module (package, the
+# upstream `lactd` unit, and /etc/lact). `settings` is left empty so the
+# GUI can keep writing /etc/lact/config.yaml itself.
 {
-  flake.modules.nixos.lact =
-    { pkgs, ... }:
-    {
-      environment.systemPackages = [ pkgs.lact ];
-
-      systemd.services.lact = {
-        enable = true;
-        description = "LACT GPU control daemon";
-        after = [ "multi-user.target" ];
-        wantedBy = [ "multi-user.target" ];
-        serviceConfig.ExecStart = "${pkgs.lact}/bin/lact daemon";
-      };
-    };
+  flake.modules.nixos.lact = {
+    services.lact.enable = true;
+  };
 }
