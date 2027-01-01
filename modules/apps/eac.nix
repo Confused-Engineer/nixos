@@ -29,7 +29,13 @@
       imports = [ inputs.nixos-eac.nixosModules.default ];
 
       eac = {
-        enable = true;
+        # Off in the host's specialisations (docker, stable-kernel, ...):
+        # each would otherwise build its own extra EAC system, and one that
+        # overrides boot.kernelPackages with mkForce conflicts with the EAC
+        # system's mkForce outright. Play from the default boot. The EAC
+        # system itself is built like a specialisation (isSpecialisation is
+        # true there too), hence the isEacSystem case.
+        enable = config.eac.isEacSystem || !config.isSpecialisation;
         autoEnrollKeys.enable = true;
       };
 
