@@ -17,6 +17,7 @@
         firefox
         steam
         controller-xbox
+        gpu-intel
         gpu-nvidia
         boot
         de-cosmic
@@ -49,10 +50,6 @@
       powerManagement.enable = true;
       services.thermald.enable = true;
 
-      hardware.graphics.extraPackages = with pkgs; [
-        intel-vaapi-driver
-        intel-media-driver
-      ];
       boot.kernelPackages = pkgs.linuxPackages_zen;
 
       system.stateVersion = "26.05";

@@ -11,13 +11,12 @@
     nixpkgs = {
       config = {
         allowUnfree = true;
-        permittedInsecurePackages = [ "electron-40.10.5" ];
       };
       overlays = [
         # Exposes the stable channel as `pkgs.stable` (the unstable-based
         # hosts use it to reach across channels, e.g. `pkgs.stable.pcsx2`).
         # Inherits allowUnfree so that works without surprises.
-        (final: prev: {
+        (_final: prev: {
           stable = import inputs.nixpkgs {
             inherit (prev.stdenv.hostPlatform) system;
             config.allowUnfree = true;

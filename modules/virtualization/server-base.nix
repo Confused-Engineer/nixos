@@ -8,7 +8,7 @@ let
 in
 {
   flake.modules.nixos.server-base =
-    { lib, ... }:
+    { ... }:
     {
       imports = with self.modules.nixos; [
         auto-upgrade

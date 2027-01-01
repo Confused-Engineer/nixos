@@ -26,9 +26,9 @@ contributes, and hosts pick the features they want by name.
     │   ├── david.nix         # david: account, david-core + david-desktop homes
     │   └── ssh-keys.nix      # authorized SSH keys, single source (`config.sshKeys`)
     ├── apps/                 # firefox, flatpak, lact, steam, bash, mangohud, streamcontroller, hermes-gateway
-    ├── hardware/             # controller-xbox, gpu-nvidia, headset-arctis-nova-pro
+    ├── hardware/             # controller-xbox, gpu-intel, gpu-nvidia, headset-arctis-nova-pro
     ├── os/                   # boot, gc, auto-upgrade, locale, nix-throttle, settings-common,
-    │                         #   settings-baseline, yubikey, de-cosmic
+    │                         #   settings-baseline, laptop-common, yubikey, de-cosmic
     ├── systemd/              # system-api
     ├── virtualization/       # server-base, proxmox-vm (+ disko), container-host, lxc-host,
     │                         #   data-disk, docker-socket-proxy, blocky, swarm-node

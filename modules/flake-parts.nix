@@ -27,4 +27,11 @@
 
   # Required by flake-parts. Every host is x86_64-linux.
   config.systems = [ "x86_64-linux" ];
+
+  # `nix fmt` formats the whole tree with nixfmt (the repo's style).
+  config.perSystem =
+    { pkgs, ... }:
+    {
+      formatter = pkgs.nixfmt-tree;
+    };
 }

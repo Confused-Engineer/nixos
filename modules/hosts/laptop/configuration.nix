@@ -21,9 +21,11 @@
         #   };
         steam
         controller-xbox
+        gpu-intel
         boot
         de-cosmic
         gc
+        laptop-common
         settings-common
         settings-baseline
       ];
@@ -35,16 +37,6 @@
         };
       };
 
-      specialisation.lid-no-sleep = {
-        inheritParentConfig = true;
-        configuration = {
-          services.logind.settings.Login = {
-            HandleLidSwitchDocked = "ignore";
-            HandleLidSwitchExternalPower = "ignore";
-          };
-        };
-      };
-
       networking.hostName = "laptop";
 
       # Declarative Hermes gateway (see modules/apps/hermes-gateway.nix). No
@@ -52,36 +44,15 @@
       # while david is logged in, which is when the user manager is up anyway.
       home-manager.users.david.imports = [ self.modules.homeManager.hermes-gateway ];
 
-      services.mullvad-vpn.enable = true;
-      services.mullvad-vpn.gui.enable = true;
-      programs.kdeconnect.enable = true;
-
-      services.logind.settings.Login.HandleLidSwitch = "hibernate";
-      services.power-profiles-daemon.enable = true;
-      powerManagement.enable = true;
-
       # Battery/power optimizations for 11th-gen Tiger Lake (i5-1135G7)
       services.thermald.enable = true; # Intel thermal management daemon
-      powerManagement.powertop.enable = true; # auto-tune USB/PCIe/SATA power at boot
 
-      networking.networkmanager.wifi.powersave = true;
-
+      # laptop-common carries the i915 power-saving params.
       boot.kernelParams = [
-        "i915.enable_psr=1" # Panel Self Refresh — cuts display power draw
-        "i915.enable_fbc=1" # Framebuffer Compression — reduces memory bandwidth
         "mem_sleep_default=deep" # Prefer S3 deep sleep over s2idle for suspend
       ];
 
-      hardware.graphics.extraPackages = with pkgs; [
-        intel-vaapi-driver
-        intel-media-driver
-      ];
       boot.kernelPackages = pkgs.linuxPackages_latest;
-
-      networking.firewall = {
-        allowedTCPPorts = [ 8080 ];
-        allowedUDPPorts = [ 8080 ];
-      };
 
       system.stateVersion = "25.11";
     };
