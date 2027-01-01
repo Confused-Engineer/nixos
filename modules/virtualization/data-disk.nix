@@ -54,7 +54,7 @@
               content = {
                 type = "filesystem";
                 format = "ext4";
-                mountpoint = cfg.mountpoint;
+                inherit (cfg) mountpoint;
                 mountOptions = [
                   "noatime"
                   "nofail"
