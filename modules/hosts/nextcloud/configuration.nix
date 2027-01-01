@@ -7,7 +7,7 @@
 # daemon, the disks and the mastercontainer itself (containers.nix).
 #
 # TLS and the public hostname are handled by Traefik on another host, the
-# same as attic/opencloud:
+# same as attic:
 #   https://nc.a5f.org -> :11000  (AIO's apache container, APACHE_PORT)
 #   https://<this VM>:8080        (AIO admin interface, self-signed; LAN only)
 #
@@ -64,7 +64,7 @@
 
       # -----------------------------------------------------------------------
       # Nextcloud's datadir: a dedicated second disk, same treatment as
-      # opencloud's. Replaces the old fstab line
+      # attic's. Replaces the old fstab line
       #   /dev/disk/by-uuid/9454f00e-... /mnt/ncdata ext4 defaults,exec,users
       # with a fresh disk that disko partitions, formats and mounts (and turns
       # into the matching `fileSystems` entry). ext4 defaults already include
@@ -99,8 +99,8 @@
         };
       };
 
-      # Grow the data disk to fill its virtual disk on every boot (copy of
-      # opencloud's unit), so enlarging sdb in Proxmox is all it takes to get
+      # Grow the data disk to fill its virtual disk on every boot (same
+      # unit as swarm-nfs), so enlarging sdb in Proxmox is all it takes to get
       # more space: growpart extends the partition, then `autoResize`
       # (x-systemd.growfs) grows ext4 right after mounting. boot.growPartition
       # only handles the partition under `/`.

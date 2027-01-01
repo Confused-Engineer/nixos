@@ -4,7 +4,6 @@
 #   hardware.nix     generated hardware config
 #   data-mounts.nix  extra data disks + TrueNAS share
 #   docker.nix       `docker` boot-menu specialisation
-#   latest-kernel.nix `latest-kernel` boot-menu specialisation (mainline latest kernel)
 #   stable-kernel.nix `stable-kernel` boot-menu specialisation (mainline LTS kernel)
 #   home.nix         desktop-only home-manager additions for david
 { inputs, self, ... }:

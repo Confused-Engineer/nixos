@@ -79,7 +79,7 @@ in
         "flakes"
       ];
       # Let david push unsigned, desktop-built paths (`nixos-rebuild
-      # --target-host david@hermes.internal`); same as kodi. Not a real
+      # --target-host david@hermes.internal`). Not a real
       # privilege bump: david already has full sudo via wheel.
       nix.settings.trusted-users = [
         "root"
