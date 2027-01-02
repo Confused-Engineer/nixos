@@ -43,8 +43,8 @@ appimageTools.wrapType2 {
       libdecor
       libxkbcommon
       wayland
-      xorg.libXtst
-      xorg.libXScrnSaver
+      libxtst
+      libxscrnsaver
     ];
 
   # The bundled Python's OpenSSL looks for /etc/ssl/cert.pem or hashed
