@@ -60,7 +60,7 @@ appimageTools.wrapType2 {
     install -Dm444 "${appimageContents}/OpenRAC Launcher.desktop" \
       $out/share/applications/openrac.desktop
     substituteInPlace $out/share/applications/openrac.desktop \
-      --replace-fail 'Exec=openrac-launcher' 'Exec=openrac %u'
+      --replace-fail 'Exec=openrac-launcher' 'Exec=openrac'
     mkdir -p $out/share/icons
     cp -r ${appimageContents}/usr/share/icons/hicolor $out/share/icons/
   '';
