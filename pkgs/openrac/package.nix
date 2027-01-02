@@ -6,7 +6,7 @@
 # extractor against your disc image. Those are generic-Linux binaries
 # (glibc-linked, SDL3 static with dlopen'd X11/Wayland/GL/Vulkan/audio), so
 # they only work as children of this FHS wrapper: start the games from the
-# launcher. Up Your Arsenal ships as Windows .exe only in 1.2.0.
+# launcher.
 #
 # The launcher's own self-updater can't replace a store path; bump the
 # version here instead.
@@ -18,11 +18,11 @@
 
 let
   pname = "openrac";
-  version = "1.2.0";
+  version = "1.3.0";
 
   src = fetchurl {
-    url = "https://github.com/OpenRAC/OpenRAC/releases/download/launcher-v${version}/OpenRAC.Launcher_${version}_amd64.AppImage";
-    hash = "sha256-o9VLyBcNARt2TYOmvcwfHBpVheJyPPS66mRBX+d4sfU=";
+    url = "https://git.openrac.dev/OpenRAC/OpenRAC/releases/download/launcher-v${version}/OpenRAC.Launcher_${version}_amd64.AppImage";
+    hash = "sha256-+/A++km3qmoQ1CmGyeAVzug4gX1OV356kxkylxbNInM=";
   };
 
   appimageContents = appimageTools.extract { inherit pname version src; };
@@ -68,8 +68,8 @@ appimageTools.wrapType2 {
   meta = {
     description = "Launcher for OpenRAC, native PC ports of the PS2 Ratchet & Clank games, played from your own disc";
     homepage = "https://openrac.dev/";
-    downloadPage = "https://github.com/OpenRAC/OpenRAC/releases";
-    changelog = "https://github.com/OpenRAC/OpenRAC/releases/tag/launcher-v${version}";
+    downloadPage = "https://git.openrac.dev/OpenRAC/OpenRAC/releases";
+    changelog = "https://git.openrac.dev/OpenRAC/OpenRAC/releases/tag/launcher-v${version}";
     license = lib.licenses.unfree;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     platforms = [ "x86_64-linux" ];
