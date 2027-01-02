@@ -15,6 +15,7 @@ in
         nix-gc
         locale
         nix-gentle-builds
+        server-slim
       ];
 
       # Monthly, unattended, reboot if the new generation needs it: nobody's
